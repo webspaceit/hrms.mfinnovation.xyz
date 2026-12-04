@@ -61,6 +61,15 @@ if (!in_array($scStatus, ['due', 'paid'], true)) {
     $scStatus = null;
 }
 
+// The month/year the printed service charge line names. Both empty means
+// "auto": the invoice view then prints the invoice's own month and year.
+$scMonth = (int)bnToEnDigits(post('service_charge_month', 0));
+$scYear = (int)bnToEnDigits(post('service_charge_year', 0));
+if ($scMonth < 1 || $scMonth > 12 || $scYear < 2000 || $scYear > 2100) {
+    $scMonth = null;
+    $scYear = null;
+}
+
 // Utility fee is a screen-only reference line (shown on the invoice view,
 // never billed) — the invoice total is rent + service bills + arrears.
 $totalDue = $rent + $parking + $gas + $water + $waste + $arrears;
@@ -78,6 +87,8 @@ $invoiceModel->update($id, [
     'note' => $note !== '' ? $note : null,
     'due_date' => $dueDate,
     'service_charge_status' => $scStatus,
+    'service_charge_month' => $scMonth,
+    'service_charge_year' => $scYear,
     'is_manual' => 1,
 ]);
 

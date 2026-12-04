@@ -10,6 +10,17 @@
 $serviceChargeStatus = !empty($inv['service_charge_status'])
     ? (string)$inv['service_charge_status']
     : $paymentStatus;
+
+// Month/year the service charge line names: chosen on the invoice edit dialog
+// when set, otherwise the invoice's own month and year.
+$serviceChargeMonth = (int)($inv['service_charge_month'] ?? 0);
+$serviceChargeYear = (int)($inv['service_charge_year'] ?? 0);
+if ($serviceChargeMonth < 1 || $serviceChargeMonth > 12) {
+    $serviceChargeMonth = (int)$inv['month'];
+}
+if ($serviceChargeYear < 2000) {
+    $serviceChargeYear = (int)$inv['year'];
+}
 ?><!DOCTYPE html>
 <html lang="<?php echo $currentLang === 'bn' ? 'bn' : 'en'; ?>">
 <head>
@@ -637,7 +648,7 @@ $serviceChargeStatus = !empty($inv['service_charge_status'])
                     <?php endif; ?>
                     <?php if ($propertyType !== 'shop'): ?>
                     <tr>
-                        <td style="font-weight:600; color:<?php echo $serviceChargeStatus === 'paid' ? '#15803d' : ($serviceChargeStatus === 'partial' ? '#b45309' : '#dc2626'); ?>;" colspan="2">সার্ভিস চার্জ : <?php echo $serviceChargeStatus === 'paid' ? 'পরিশোধিত' : ($serviceChargeStatus === 'partial' ? 'আংশিক পরিশোধিত' : 'বাকি'); ?> (<?php echo e(monthName($inv['month'], 'bn') . ' ' . bnNumeral($inv['year'])); ?>)</td>
+                        <td style="font-weight:600; color:<?php echo $serviceChargeStatus === 'paid' ? '#15803d' : ($serviceChargeStatus === 'partial' ? '#b45309' : '#dc2626'); ?>;" colspan="2">সার্ভিস চার্জ : <?php echo $serviceChargeStatus === 'paid' ? 'পরিশোধিত' : ($serviceChargeStatus === 'partial' ? 'আংশিক পরিশোধিত' : 'বাকি'); ?> (<?php echo e(monthName($serviceChargeMonth, 'bn') . ' ' . bnNumeral($serviceChargeYear)); ?>)</td>
                     </tr>
                     <?php endif; ?>
                     <?php else: ?>
@@ -657,7 +668,7 @@ $serviceChargeStatus = !empty($inv['service_charge_status'])
                     <?php endif; ?>
                     <?php if ($propertyType !== 'shop'): ?>
                     <tr>
-                        <td style="font-weight:600; color:<?php echo $serviceChargeStatus === 'paid' ? '#15803d' : ($serviceChargeStatus === 'partial' ? '#b45309' : '#dc2626'); ?>;" colspan="2">Service Charge : <?php echo $serviceChargeStatus === 'paid' ? 'Paid' : ($serviceChargeStatus === 'partial' ? 'Partially Paid' : 'Due'); ?> (<?php echo e(monthName($inv['month']) . ' ' . $inv['year']); ?>)</td>
+                        <td style="font-weight:600; color:<?php echo $serviceChargeStatus === 'paid' ? '#15803d' : ($serviceChargeStatus === 'partial' ? '#b45309' : '#dc2626'); ?>;" colspan="2">Service Charge : <?php echo $serviceChargeStatus === 'paid' ? 'Paid' : ($serviceChargeStatus === 'partial' ? 'Partially Paid' : 'Due'); ?> (<?php echo e(monthName($serviceChargeMonth) . ' ' . $serviceChargeYear); ?>)</td>
                     </tr>
                     <?php endif; ?>
                     <?php endif; ?>

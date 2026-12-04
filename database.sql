@@ -187,6 +187,8 @@ CREATE TABLE IF NOT EXISTS `wsit_invoices` (
   `payment_status` ENUM('unpaid','partial','paid') NOT NULL DEFAULT 'unpaid',
   `payment_status_override` ENUM('paid','partial','unpaid') DEFAULT NULL,
   `service_charge_status` ENUM('due','paid') DEFAULT NULL COMMENT 'Manual service charge label; NULL follows payment_status',
+  `service_charge_month` TINYINT UNSIGNED DEFAULT NULL COMMENT 'Month the manual service charge label covers; NULL uses the invoice month',
+  `service_charge_year` SMALLINT UNSIGNED DEFAULT NULL COMMENT 'Year the manual service charge label covers; NULL uses the invoice year',
   `paid_at` DATETIME DEFAULT NULL,
   `due_date` DATE DEFAULT NULL,
   `note` VARCHAR(255) DEFAULT NULL,

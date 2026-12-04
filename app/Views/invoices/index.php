@@ -264,6 +264,24 @@ require dirname(__DIR__) . '/partials/header.php';
                         </select>
                     </div>
                     <div>
+                        <label class="form-label fw-semibold"><i class="bi bi-calendar3 mr-1"></i><?php echo t('service_charge_month'); ?></label>
+                        <select class="form-select form-select-lg" id="editServiceChargeMonth">
+                            <option value=""><?php echo t('auto'); ?></option>
+                            <?php for ($m = 1; $m <= 12; $m++): ?>
+                                <option value="<?php echo $m; ?>"><?php echo monthName($m); ?></option>
+                            <?php endfor; ?>
+                        </select>
+                    </div>
+                    <div>
+                        <label class="form-label fw-semibold"><i class="bi bi-calendar3 mr-1"></i><?php echo t('service_charge_year'); ?></label>
+                        <select class="form-select form-select-lg" id="editServiceChargeYear">
+                            <option value=""><?php echo t('auto'); ?></option>
+                            <?php for ($y = (int)date('Y') - 5; $y <= (int)date('Y') + 1; $y++): ?>
+                                <option value="<?php echo $y; ?>"><?php echo bnNumeral($y); ?></option>
+                            <?php endfor; ?>
+                        </select>
+                    </div>
+                    <div>
                         <label class="form-label fw-semibold"><i class="bi bi-calendar-event mr-1"></i><?php echo t('due_date'); ?></label>
                         <input type="text" class="form-control form-control-lg" id="editDueDate" placeholder="DD-MM-YYYY" inputmode="numeric" data-date>
                     </div>
@@ -450,6 +468,23 @@ function editInvoice(id) {
     document.getElementById("editArrears").value = inv.arrears ?? 0;
     document.getElementById("editArrearsMonths").value = inv.arrears_months ?? 0;
     document.getElementById("editServiceChargeStatus").value = inv.service_charge_status || "";
+    // A year outside the dropdown range still has to be shown, so add it.
+    var scMonthSel = document.getElementById("editServiceChargeMonth");
+    var scYearSel = document.getElementById("editServiceChargeYear");
+    if (inv.service_charge_year) {
+        var yearKnown = false;
+        for (var yi = 0; yi < scYearSel.options.length; yi++) {
+            if (scYearSel.options[yi].value === String(inv.service_charge_year)) { yearKnown = true; break; }
+        }
+        if (!yearKnown) {
+            var opt = document.createElement("option");
+            opt.value = inv.service_charge_year;
+            opt.textContent = inv.service_charge_year;
+            scYearSel.appendChild(opt);
+        }
+    }
+    scMonthSel.value = inv.service_charge_month ? String(inv.service_charge_month) : "";
+    scYearSel.value = inv.service_charge_year ? String(inv.service_charge_year) : "";
     document.getElementById("editDueDate").value = inv.due_date || "";
     document.getElementById("editNote").value = inv.note || "";
     openModal("editInvoiceModal");
@@ -468,6 +503,8 @@ function saveInvoiceEdit() {
     data.append("arrears", document.getElementById("editArrears").value);
     data.append("arrears_months", document.getElementById("editArrearsMonths").value);
     data.append("service_charge_status", document.getElementById("editServiceChargeStatus").value);
+    data.append("service_charge_month", document.getElementById("editServiceChargeMonth").value);
+    data.append("service_charge_year", document.getElementById("editServiceChargeYear").value);
     data.append("due_date", document.getElementById("editDueDate").value);
     data.append("note", document.getElementById("editNote").value);
     data.append("csrf_token", CSRF_TOKEN);
