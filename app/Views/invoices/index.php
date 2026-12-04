@@ -256,6 +256,14 @@ require dirname(__DIR__) . '/partials/header.php';
                         <input type="number" class="form-control form-control-lg" id="editArrearsMonths" value="0" min="0">
                     </div>
                     <div>
+                        <label class="form-label fw-semibold"><i class="bi bi-receipt mr-1"></i><?php echo t('service_charge_status'); ?></label>
+                        <select class="form-select form-select-lg" id="editServiceChargeStatus">
+                            <option value=""><?php echo t('auto'); ?></option>
+                            <option value="due"><?php echo t('status_due'); ?></option>
+                            <option value="paid"><?php echo t('status_paid'); ?></option>
+                        </select>
+                    </div>
+                    <div>
                         <label class="form-label fw-semibold"><i class="bi bi-calendar-event mr-1"></i><?php echo t('due_date'); ?></label>
                         <input type="text" class="form-control form-control-lg" id="editDueDate" placeholder="DD-MM-YYYY" inputmode="numeric" data-date>
                     </div>
@@ -441,6 +449,7 @@ function editInvoice(id) {
     document.getElementById("editWaste").value = inv.waste_fee ?? 0;
     document.getElementById("editArrears").value = inv.arrears ?? 0;
     document.getElementById("editArrearsMonths").value = inv.arrears_months ?? 0;
+    document.getElementById("editServiceChargeStatus").value = inv.service_charge_status || "";
     document.getElementById("editDueDate").value = inv.due_date || "";
     document.getElementById("editNote").value = inv.note || "";
     openModal("editInvoiceModal");
@@ -458,6 +467,7 @@ function saveInvoiceEdit() {
     data.append("waste_fee", document.getElementById("editWaste").value);
     data.append("arrears", document.getElementById("editArrears").value);
     data.append("arrears_months", document.getElementById("editArrearsMonths").value);
+    data.append("service_charge_status", document.getElementById("editServiceChargeStatus").value);
     data.append("due_date", document.getElementById("editDueDate").value);
     data.append("note", document.getElementById("editNote").value);
     data.append("csrf_token", CSRF_TOKEN);

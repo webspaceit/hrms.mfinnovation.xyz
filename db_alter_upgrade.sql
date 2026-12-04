@@ -143,6 +143,7 @@ CALL rms_add_col('wsit_invoices', 'waste_fee', 'DECIMAL(10,2) NOT NULL DEFAULT 0
 CALL rms_add_col('wsit_invoices', 'arrears', 'DECIMAL(10,2) NOT NULL DEFAULT 0');
 CALL rms_add_col('wsit_invoices', 'arrears_months', 'INT(11) NOT NULL DEFAULT 0');
 CALL rms_add_col('wsit_invoices', 'payment_status_override', 'ENUM(''paid'',''partial'',''unpaid'') NULL DEFAULT NULL');
+CALL rms_add_col('wsit_invoices', 'service_charge_status', 'ENUM(''due'',''paid'') NULL DEFAULT NULL COMMENT ''Manual service charge label; NULL follows payment_status''');
 CALL rms_add_col('wsit_invoices', 'paid_at', 'DATETIME DEFAULT NULL');
 CALL rms_add_col('wsit_invoices', 'due_date', 'DATE DEFAULT NULL');
 CALL rms_add_col('wsit_invoices', 'is_manual', 'TINYINT(1) NOT NULL DEFAULT 0');

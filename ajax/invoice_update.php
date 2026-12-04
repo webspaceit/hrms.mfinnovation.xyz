@@ -54,6 +54,13 @@ if ($dueDateInput !== '') {
     $dueDate = date('Y-m-d', $dueTs);
 }
 
+// Service charge status is a manual label on the printed invoice. Empty means
+// "auto": the invoice view then follows the invoice payment status.
+$scStatus = trim((string)post('service_charge_status', ''));
+if (!in_array($scStatus, ['due', 'paid'], true)) {
+    $scStatus = null;
+}
+
 // Utility fee is a screen-only reference line (shown on the invoice view,
 // never billed) — the invoice total is rent + service bills + arrears.
 $totalDue = $rent + $parking + $gas + $water + $waste + $arrears;
@@ -70,6 +77,7 @@ $invoiceModel->update($id, [
     'total_due' => $totalDue,
     'note' => $note !== '' ? $note : null,
     'due_date' => $dueDate,
+    'service_charge_status' => $scStatus,
     'is_manual' => 1,
 ]);
 

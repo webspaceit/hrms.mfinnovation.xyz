@@ -367,6 +367,8 @@ return [
     'status_paid'     => 'পরিশোধিত',
     'status_partial'  => 'আংশিক পরিশোধিত',
     'status_unpaid'   => 'অপরিশোধিত',
+    'status_due'      => 'বাকি',
+    'service_charge_status' => 'সার্ভিস চার্জের স্ট্যাটাস',
     'payment_status'  => 'পেমেন্ট স্ট্যাটাস',
     'auto'            => 'স্বয়ংক্রিয়',
     'manual_status_override' => 'নিজে নির্বাচিত পেমেন্ট স্ট্যাটাস। স্বয়ংক্রিয় হিসাবে ফিরতে "স্বয়ংক্রিয়" বেছে নিন।',

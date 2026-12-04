@@ -366,6 +366,8 @@ return [
     'status_paid'     => 'Paid',
     'status_partial'  => 'Partial',
     'status_unpaid'   => 'Unpaid',
+    'status_due'      => 'Due',
+    'service_charge_status' => 'Service Charge Status',
     'payment_status'  => 'Payment Status',
     'auto'            => 'Auto',
     'manual_status_override' => 'Manually selected payment status. Use "Auto" to return to computed status.',

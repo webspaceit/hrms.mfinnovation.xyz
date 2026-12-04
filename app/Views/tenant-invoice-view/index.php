@@ -5,6 +5,11 @@
 // typeLabel, phoneDigits, waUrl, fontFamily, totalPaid, paymentStatus,
 // watermarkLabels, watermarkText, watermarkColor, paidAmountDisplay
 $currentLang = Lang::current();
+// Service charge status: manually chosen on the invoice edit dialog when set,
+// otherwise it follows the invoice payment status.
+$serviceChargeStatus = !empty($inv['service_charge_status'])
+    ? (string)$inv['service_charge_status']
+    : $paymentStatus;
 ?>
 <!DOCTYPE html>
 <html lang="<?php echo $currentLang === 'bn' ? 'bn' : 'en'; ?>">
@@ -567,7 +572,7 @@ $currentLang = Lang::current();
                     <?php endif; ?>
                     <?php if ($propertyType !== 'shop'): ?>
                     <tr>
-                        <td style="font-weight:600; color:<?php echo $paymentStatus === 'paid' ? '#15803d' : ($paymentStatus === 'partial' ? '#b45309' : '#dc2626'); ?>;" colspan="2">সার্ভিস চার্জ : <?php echo $paymentStatus === 'paid' ? 'পরিশোধিত' : ($paymentStatus === 'partial' ? 'আংশিক পরিশোধিত' : 'বাকি'); ?> (<?php echo e(monthName($inv['month'], 'bn') . ' ' . bnNumeral($inv['year'])); ?>)</td>
+                        <td style="font-weight:600; color:<?php echo $serviceChargeStatus === 'paid' ? '#15803d' : ($serviceChargeStatus === 'partial' ? '#b45309' : '#dc2626'); ?>;" colspan="2">সার্ভিস চার্জ : <?php echo $serviceChargeStatus === 'paid' ? 'পরিশোধিত' : ($serviceChargeStatus === 'partial' ? 'আংশিক পরিশোধিত' : 'বাকি'); ?> (<?php echo e(monthName($inv['month'], 'bn') . ' ' . bnNumeral($inv['year'])); ?>)</td>
                     </tr>
                     <?php endif; ?>
                     <?php else: ?>
@@ -587,7 +592,7 @@ $currentLang = Lang::current();
                     <?php endif; ?>
                     <?php if ($propertyType !== 'shop'): ?>
                     <tr>
-                        <td style="font-weight:600; color:<?php echo $paymentStatus === 'paid' ? '#15803d' : ($paymentStatus === 'partial' ? '#b45309' : '#dc2626'); ?>;" colspan="2">Service Charge : <?php echo $paymentStatus === 'paid' ? 'Paid' : ($paymentStatus === 'partial' ? 'Partially Paid' : 'Due'); ?> (<?php echo e(monthName($inv['month']) . ' ' . $inv['year']); ?>)</td>
+                        <td style="font-weight:600; color:<?php echo $serviceChargeStatus === 'paid' ? '#15803d' : ($serviceChargeStatus === 'partial' ? '#b45309' : '#dc2626'); ?>;" colspan="2">Service Charge : <?php echo $serviceChargeStatus === 'paid' ? 'Paid' : ($serviceChargeStatus === 'partial' ? 'Partially Paid' : 'Due'); ?> (<?php echo e(monthName($inv['month']) . ' ' . $inv['year']); ?>)</td>
                     </tr>
                     <?php endif; ?>
                     <?php endif; ?>
