@@ -628,12 +628,11 @@
                         <td style="font-weight:600; color:#dc2626;">বকেয়া পরিমাণ :</td>
                         <td style="font-weight:600; color:#dc2626; font-size:17px;"><?php echo $cur . ' ' . bnNumeral(number_format($totalDue - $totalPaid, 2)); ?> টাকা</td>
                     </tr>
-                    <?php elseif ($paymentStatus === 'unpaid'): ?>
+                    <?php endif; ?>
                     <?php if ($propertyType !== 'shop'): ?>
                     <tr>
-                        <td style="font-weight:600; color:#dc2626;" colspan="2">সার্ভিস চার্জ : অপরিশোধিত (<?php echo e(monthName($inv['month'], 'bn') . ' ' . bnNumeral($inv['year'])); ?>)</td>
+                        <td style="font-weight:600; color:<?php echo $paymentStatus === 'paid' ? '#15803d' : ($paymentStatus === 'partial' ? '#b45309' : '#dc2626'); ?>;" colspan="2">সার্ভিস চার্জ : <?php echo $paymentStatus === 'paid' ? 'পরিশোধিত' : ($paymentStatus === 'partial' ? 'আংশিক পরিশোধিত' : 'বাকি'); ?> (<?php echo e(monthName($inv['month'], 'bn') . ' ' . bnNumeral($inv['year'])); ?>)</td>
                     </tr>
-                    <?php endif; ?>
                     <?php endif; ?>
                     <?php else: ?>
                     <tr class="total-row">
@@ -649,12 +648,11 @@
                         <td style="font-weight:600; color:#dc2626;">Balance Due :</td>
                         <td style="font-weight:600; color:#dc2626; font-size:17px;"><?php echo $cur . ' ' . number_format($totalDue - $totalPaid, 2); ?></td>
                     </tr>
-                    <?php elseif ($paymentStatus === 'unpaid'): ?>
+                    <?php endif; ?>
                     <?php if ($propertyType !== 'shop'): ?>
                     <tr>
-                        <td style="font-weight:600; color:#dc2626;" colspan="2">Status: Unpaid (<?php echo e(monthName($inv['month']) . ' ' . $inv['year']); ?>)</td>
+                        <td style="font-weight:600; color:<?php echo $paymentStatus === 'paid' ? '#15803d' : ($paymentStatus === 'partial' ? '#b45309' : '#dc2626'); ?>;" colspan="2">Service Charge : <?php echo $paymentStatus === 'paid' ? 'Paid' : ($paymentStatus === 'partial' ? 'Partially Paid' : 'Due'); ?> (<?php echo e(monthName($inv['month']) . ' ' . $inv['year']); ?>)</td>
                     </tr>
-                    <?php endif; ?>
                     <?php endif; ?>
                     <?php endif; ?>
                 </table>
