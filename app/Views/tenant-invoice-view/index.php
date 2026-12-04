@@ -555,9 +555,11 @@ $currentLang = Lang::current();
                         <td style="font-weight:600; color:#dc2626; font-size:17px;"><?php echo $cur . ' ' . bnNumeral(number_format($totalDue - $totalPaid, 2)); ?> টাকা</td>
                     </tr>
                     <?php elseif ($paymentStatus === 'unpaid'): ?>
+                    <?php if ($propertyType !== 'shop'): ?>
                     <tr>
                         <td style="font-weight:600; color:#dc2626;" colspan="2">সার্ভিস চার্জ : অপরিশোধিত (<?php echo e(monthName($inv['month'], 'bn') . ' ' . bnNumeral($inv['year'])); ?>)</td>
                     </tr>
+                    <?php endif; ?>
                     <?php endif; ?>
                     <?php else: ?>
                     <tr class="total-row">
@@ -574,9 +576,11 @@ $currentLang = Lang::current();
                         <td style="font-weight:600; color:#dc2626; font-size:17px;"><?php echo $cur . ' ' . number_format($totalDue - $totalPaid, 2); ?></td>
                     </tr>
                     <?php elseif ($paymentStatus === 'unpaid'): ?>
+                    <?php if ($propertyType !== 'shop'): ?>
                     <tr>
                         <td style="font-weight:600; color:#dc2626;" colspan="2">Status: Unpaid (<?php echo e(monthName($inv['month']) . ' ' . $inv['year']); ?>)</td>
                     </tr>
+                    <?php endif; ?>
                     <?php endif; ?>
                     <?php endif; ?>
                 </table>
