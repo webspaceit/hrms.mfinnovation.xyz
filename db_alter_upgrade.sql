@@ -241,8 +241,13 @@ PREPARE st FROM @s; EXECUTE st; DEALLOCATE PREPARE st;
 
 SET @c := (SELECT COUNT(*) FROM information_schema.COLUMNS
            WHERE TABLE_SCHEMA = DATABASE() AND TABLE_NAME = 'wsit_invoices' AND COLUMN_NAME = 'service_charge_month');
-SET @s := IF(@c = 0, 'ALTER TABLE `wsit_invoices` ADD COLUMN `service_charge_month` TINYINT UNSIGNED DEFAULT NULL COMMENT ''Month the manual service charge label covers; NULL uses the invoice month''', 'DO 0');
+SET @s := IF(@c = 0, 'ALTER TABLE `wsit_invoices` ADD COLUMN `service_charge_month` VARCHAR(20) DEFAULT NULL COMMENT ''Comma separated months the manual service charge label covers; NULL uses the invoice month''', 'DO 0');
 PREPARE st FROM @s; EXECUTE st; DEALLOCATE PREPARE st;
+
+-- An earlier build stored a single month here; several months are allowed now
+-- (comma separated), so widen it. Existing numbers keep their value.
+ALTER TABLE `wsit_invoices`
+  MODIFY COLUMN `service_charge_month` VARCHAR(20) NULL DEFAULT NULL COMMENT 'Comma separated months the manual service charge label covers; NULL uses the invoice month';
 
 SET @c := (SELECT COUNT(*) FROM information_schema.COLUMNS
            WHERE TABLE_SCHEMA = DATABASE() AND TABLE_NAME = 'wsit_invoices' AND COLUMN_NAME = 'service_charge_year');

@@ -77,7 +77,7 @@ class InvoicesController extends Controller {
                     'arrears_months' => (int)($i['arrears_months'] ?? 0),
                     'total_due' => (float)$i['total_due'],
                     'service_charge_status' => (string)($i['service_charge_status'] ?? ''),
-                    'service_charge_month' => (int)($i['service_charge_month'] ?? 0),
+                    'service_charge_month' => (string)($i['service_charge_month'] ?? ''),
                     'service_charge_year' => (int)($i['service_charge_year'] ?? 0),
                     'note' => (string)$i['note'],
                     'is_manual' => (int)$i['is_manual']

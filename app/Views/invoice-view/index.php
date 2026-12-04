@@ -11,13 +11,13 @@ $serviceChargeStatus = !empty($inv['service_charge_status'])
     ? (string)$inv['service_charge_status']
     : $paymentStatus;
 
-// Month/year the service charge line names: chosen on the invoice edit dialog
-// when set, otherwise the invoice's own month and year.
-$serviceChargeMonth = (int)($inv['service_charge_month'] ?? 0);
-$serviceChargeYear = (int)($inv['service_charge_year'] ?? 0);
-if ($serviceChargeMonth < 1 || $serviceChargeMonth > 12) {
-    $serviceChargeMonth = (int)$inv['month'];
+// Month(s)/year the service charge line names: chosen on the invoice edit
+// dialog when set (several months possible), otherwise the invoice's own.
+$serviceChargeMonths = monthList($inv['service_charge_month'] ?? '');
+if (!$serviceChargeMonths) {
+    $serviceChargeMonths = [(int)$inv['month']];
 }
+$serviceChargeYear = (int)($inv['service_charge_year'] ?? 0);
 if ($serviceChargeYear < 2000) {
     $serviceChargeYear = (int)$inv['year'];
 }
@@ -648,7 +648,7 @@ if ($serviceChargeYear < 2000) {
                     <?php endif; ?>
                     <?php if ($propertyType !== 'shop'): ?>
                     <tr>
-                        <td style="font-weight:600; color:<?php echo $serviceChargeStatus === 'paid' ? '#15803d' : ($serviceChargeStatus === 'partial' ? '#b45309' : '#dc2626'); ?>;" colspan="2">সার্ভিস চার্জ : <?php echo $serviceChargeStatus === 'paid' ? 'পরিশোধিত' : ($serviceChargeStatus === 'partial' ? 'আংশিক পরিশোধিত' : 'বাকি'); ?> (<?php echo e(monthName($serviceChargeMonth, 'bn') . ' ' . bnNumeral($serviceChargeYear)); ?>)</td>
+                        <td style="font-weight:600; color:<?php echo $serviceChargeStatus === 'paid' ? '#15803d' : ($serviceChargeStatus === 'partial' ? '#b45309' : '#dc2626'); ?>;" colspan="2">সার্ভিস চার্জ : <?php echo $serviceChargeStatus === 'paid' ? 'পরিশোধিত' : ($serviceChargeStatus === 'partial' ? 'আংশিক পরিশোধিত' : 'বাকি'); ?> (<?php echo e(monthListLabel($serviceChargeMonths, $serviceChargeYear, 'bn')); ?>)</td>
                     </tr>
                     <?php endif; ?>
                     <?php else: ?>
@@ -668,7 +668,7 @@ if ($serviceChargeYear < 2000) {
                     <?php endif; ?>
                     <?php if ($propertyType !== 'shop'): ?>
                     <tr>
-                        <td style="font-weight:600; color:<?php echo $serviceChargeStatus === 'paid' ? '#15803d' : ($serviceChargeStatus === 'partial' ? '#b45309' : '#dc2626'); ?>;" colspan="2">Service Charge : <?php echo $serviceChargeStatus === 'paid' ? 'Paid' : ($serviceChargeStatus === 'partial' ? 'Partially Paid' : 'Due'); ?> (<?php echo e(monthName($serviceChargeMonth) . ' ' . $serviceChargeYear); ?>)</td>
+                        <td style="font-weight:600; color:<?php echo $serviceChargeStatus === 'paid' ? '#15803d' : ($serviceChargeStatus === 'partial' ? '#b45309' : '#dc2626'); ?>;" colspan="2">Service Charge : <?php echo $serviceChargeStatus === 'paid' ? 'Paid' : ($serviceChargeStatus === 'partial' ? 'Partially Paid' : 'Due'); ?> (<?php echo e(monthListLabel($serviceChargeMonths, $serviceChargeYear, 'en')); ?>)</td>
                     </tr>
                     <?php endif; ?>
                     <?php endif; ?>

@@ -264,13 +264,14 @@ require dirname(__DIR__) . '/partials/header.php';
                         </select>
                     </div>
                     <div>
-                        <label class="form-label fw-semibold"><i class="bi bi-calendar3 mr-1"></i><?php echo t('service_charge_month'); ?></label>
-                        <select class="form-select form-select-lg" id="editServiceChargeMonth">
-                            <option value=""><?php echo t('auto'); ?></option>
+                        <label class="form-label fw-semibold"><i class="bi bi-calendar3 mr-1"></i><?php echo t('service_charge_month'); ?>
+                            <span class="text-muted small fw-normal">(<?php echo t('select_multiple'); ?>)</span></label>
+                        <div class="flex flex-wrap gap-1">
                             <?php for ($m = 1; $m <= 12; $m++): ?>
-                                <option value="<?php echo $m; ?>"><?php echo monthName($m); ?></option>
+                            <input type="checkbox" class="btn-check edit-sc-month" value="<?php echo $m; ?>" id="editScMonth<?php echo $m; ?>" autocomplete="off">
+                            <label class="btn btn-outline-secondary btn-sm mb-0" for="editScMonth<?php echo $m; ?>"><?php echo monthName($m); ?></label>
                             <?php endfor; ?>
-                        </select>
+                        </div>
                     </div>
                     <div>
                         <label class="form-label fw-semibold"><i class="bi bi-calendar3 mr-1"></i><?php echo t('service_charge_year'); ?></label>
@@ -469,7 +470,6 @@ function editInvoice(id) {
     document.getElementById("editArrearsMonths").value = inv.arrears_months ?? 0;
     document.getElementById("editServiceChargeStatus").value = inv.service_charge_status || "";
     // A year outside the dropdown range still has to be shown, so add it.
-    var scMonthSel = document.getElementById("editServiceChargeMonth");
     var scYearSel = document.getElementById("editServiceChargeYear");
     if (inv.service_charge_year) {
         var yearKnown = false;
@@ -483,7 +483,11 @@ function editInvoice(id) {
             scYearSel.appendChild(opt);
         }
     }
-    scMonthSel.value = inv.service_charge_month ? String(inv.service_charge_month) : "";
+    // Several months may be stored as a comma list, so tick each chip.
+    var scPicked = String(inv.service_charge_month || "").split(",").map(function (v) { return v.trim(); }).filter(Boolean);
+    document.querySelectorAll("#editInvoiceModal .edit-sc-month").forEach(function (cb) {
+        cb.checked = scPicked.indexOf(cb.value) !== -1;
+    });
     scYearSel.value = inv.service_charge_year ? String(inv.service_charge_year) : "";
     document.getElementById("editDueDate").value = inv.due_date || "";
     document.getElementById("editNote").value = inv.note || "";
@@ -503,7 +507,11 @@ function saveInvoiceEdit() {
     data.append("arrears", document.getElementById("editArrears").value);
     data.append("arrears_months", document.getElementById("editArrearsMonths").value);
     data.append("service_charge_status", document.getElementById("editServiceChargeStatus").value);
-    data.append("service_charge_month", document.getElementById("editServiceChargeMonth").value);
+    var scMonths = [];
+    document.querySelectorAll("#editInvoiceModal .edit-sc-month").forEach(function (cb) {
+        if (cb.checked) scMonths.push(cb.value);
+    });
+    data.append("service_charge_month", scMonths.join(","));
     data.append("service_charge_year", document.getElementById("editServiceChargeYear").value);
     data.append("due_date", document.getElementById("editDueDate").value);
     data.append("note", document.getElementById("editNote").value);
