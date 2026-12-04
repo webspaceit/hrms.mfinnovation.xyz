@@ -374,13 +374,18 @@ $currentLang = Lang::current();
                     </colgroup>
                     <?php if ($currentLang === 'bn'): ?>
                     <tr>
-                        <td class="label-cell"><?php echo $propertyLabelBn; ?> নাম :</td>
-                        <td class="value-cell"><?php echo e(localizeText($inv['building_name'])); ?></td>
+                        <td class="label-cell"><?php echo $isCommercialFloor ? 'বাণিজ্যিক স্থানের নাম' : ($propertyType === 'shop' ? 'দোকানের নাম' : $propertyLabelBn . ' নাম'); ?> :</td>
+                        <td class="value-cell"><?php echo e(localizeText($propertyType === 'shop' && $shopName !== '' ? $shopName : $inv['building_name'])); ?></td>
                         <td class="label-cell" style="padding-left:16px;"><?php echo $isCommercialFloor ? 'ইউনিট নং' : ($propertyType === 'shop' ? 'দোকান নং' : 'ফ্ল্যাট নং'); ?> :</td>
                         <td class="value-cell"><?php echo e(bnFlatCode($inv['flat_no'])); ?></td>
                     </tr>
-                    <?php if ($isCommercialFloor): ?>
-                    <tr><td class="label-cell">বাণিজ্যিক স্থানের নাম :</td><td class="value-cell" colspan="3"><?php echo e(localizeText($shopName !== '' ? $shopName : '—')); ?></td></tr>
+                    <?php if ($propertyType === 'shop'): ?>
+                    <tr>
+                        <td class="label-cell">ভবন :</td>
+                        <td class="value-cell"><?php echo e(localizeText($inv['building_name'])); ?></td>
+                        <td class="label-cell" style="padding-left:16px;">হোল্ডিং নং :</td>
+                        <td class="value-cell"><?php echo e($holdingNo !== '' ? bnFlatCode($holdingNo) : '—'); ?></td>
+                    </tr>
                     <?php endif; ?>
                     <tr>
                         <td class="label-cell">ঠিকানা :</td>
@@ -405,13 +410,18 @@ $currentLang = Lang::current();
                     <?php endif; ?>
                     <?php else: ?>
                     <tr>
-                        <td class="label-cell">Property / <?php echo e($propertyLabelEn); ?> Name :</td>
-                        <td class="value-cell"><?php echo e(localizeText($inv['building_name'])); ?></td>
-                        <td class="label-cell" style="padding-left:16px;"><?php echo e($propertyLabel); ?> :</td>
+                        <td class="label-cell"><?php echo $isCommercialFloor ? 'Commercial Space Name' : ($propertyType === 'shop' ? 'Shop Name' : 'Property / ' . e($propertyLabelEn) . ' Name'); ?> :</td>
+                        <td class="value-cell"><?php echo e(localizeText($propertyType === 'shop' && $shopName !== '' ? $shopName : $inv['building_name'])); ?></td>
+                        <td class="label-cell" style="padding-left:16px;"><?php echo $isCommercialFloor ? 'Unit No' : ($propertyType === 'shop' ? 'Shop No' : e($propertyLabel)); ?> :</td>
                         <td class="value-cell"><?php echo e(bnFlatCode($inv['flat_no'])); ?></td>
                     </tr>
-                    <?php if ($isCommercialFloor): ?>
-                    <tr><td class="label-cell">Commercial Space Name :</td><td class="value-cell" colspan="3"><?php echo e(localizeText($shopName !== '' ? $shopName : '—')); ?></td></tr>
+                    <?php if ($propertyType === 'shop'): ?>
+                    <tr>
+                        <td class="label-cell">Building :</td>
+                        <td class="value-cell"><?php echo e(localizeText($inv['building_name'])); ?></td>
+                        <td class="label-cell" style="padding-left:16px;">Holding No :</td>
+                        <td class="value-cell"><?php echo e($holdingNo !== '' ? bnFlatCode($holdingNo) : '—'); ?></td>
+                    </tr>
                     <?php endif; ?>
                     <tr>
                         <td class="label-cell">Address :</td>

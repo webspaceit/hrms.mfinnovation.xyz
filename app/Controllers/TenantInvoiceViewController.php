@@ -52,6 +52,7 @@ class TenantInvoiceViewController extends Controller {
         $propertyLabelEn = $isCommercialFloor ? 'Commercial Floor' : ($propertyType === 'shop' ? 'Shop' : 'Flat');
         $propertyLabelBn = $isCommercialFloor ? 'বাণিজ্যিক তলা' : ($propertyType === 'shop' ? 'দোকান' : 'অ্যাপার্টমেন্ট');
         $shopName = $isShopLike ? trim((string)($inv['shop_name'] ?? '')) : '';
+        $holdingNo = $isShopLike ? trim((string)($inv['building_holding_no'] ?? '')) : '';
 
         // Landowner name: the landlord account that manages this tenant.
         $landownerName = trim((string)($inv['landowner_name'] ?? ''));
@@ -131,6 +132,7 @@ class TenantInvoiceViewController extends Controller {
             'propertyLabelEn'   => $propertyLabelEn,
             'propertyLabelBn'   => $propertyLabelBn,
             'shopName'          => $shopName,
+            'holdingNo'         => $holdingNo,
             'landownerName'     => $landownerName,
             'issuedDate'        => $issuedDate,
             'dueDate'           => $dueDate,
