@@ -170,6 +170,7 @@ $leftOffset = max(0, ($designWidth - $designWidth * $scale) / 2);
             border-top: 1px dashed #333;
             padding-top: 1px;
             font-size: 11.5px;
+            font-weight: 700;
             color: #555;
             min-width: 38mm;
         }
