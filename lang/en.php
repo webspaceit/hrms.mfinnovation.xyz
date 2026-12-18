@@ -543,6 +543,14 @@ return [
     'reminder_denied'       => 'Notification permission was not granted',
     'reminder_subscribed'   => 'Reminders turned on for this device',
     'reminder_unsubscribed' => 'Reminders turned off for this device',
+
+    // Print Receipts (several months on A4 pages)
+    'print_receipts'          => 'Print Receipts',
+    'print_receipts_hint'     => 'Select paid receipts of several months and print them on A4 pages.',
+    'print_selected_receipts' => 'Print Selected (A4)',
+    'receipts_to_print'       => 'receipt(s) to print',
+    'no_receipts_selected'    => 'Select at least one receipt first',
+    'receipt_search_placeholder' => 'Search tenant, building, flat or receipt no',
 ];
 
 

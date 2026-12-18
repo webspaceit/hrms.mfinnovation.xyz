@@ -100,6 +100,9 @@ function setDefaultLanguage(lang) {
             <a href="<?php echo url('invoices') . $langSuffix; ?>" class="nav-link <?php echo routeIs('invoices') ? 'active' : ''; ?>">
                 <i class="bi bi-envelope-paper"></i> <span><?php echo t('invoices'); ?></span>
             </a>
+            <a href="<?php echo url('print-receipts') . $langSuffix; ?>" class="nav-link <?php echo routeIs('print-receipts') ? 'active' : ''; ?>">
+                <i class="bi bi-printer"></i> <span><?php echo t('print_receipts'); ?></span>
+            </a>
             <a href="<?php echo url('expenses') . $langSuffix; ?>" class="nav-link <?php echo routeIs('expenses') ? 'active' : ''; ?>">
                 <i class="bi bi-receipt"></i> <span><?php echo t('expenses'); ?></span>
             </a>

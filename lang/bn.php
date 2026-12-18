@@ -544,6 +544,14 @@ return [
     'reminder_denied'       => 'নোটিফিকেশনের অনুমতি দেওয়া হয়নি',
     'reminder_subscribed'   => 'এই ডিভাইসে স্মারক চালু হয়েছে',
     'reminder_unsubscribed' => 'এই ডিভাইসে স্মারক বন্ধ হয়েছে',
+
+    // Print Receipts (several months on A4 pages)
+    'print_receipts'          => 'রসিদ প্রিন্ট',
+    'print_receipts_hint'     => 'কয়েক মাসের পরিশোধিত রসিদ বেছে নিয়ে A4 পাতায় প্রিন্ট করুন।',
+    'print_selected_receipts' => 'নির্বাচিত রসিদ প্রিন্ট করুন (A4)',
+    'receipts_to_print'       => 'টি রসিদ প্রিন্ট হবে',
+    'no_receipts_selected'    => 'আগে অন্তত একটি রসিদ নির্বাচন করুন',
+    'receipt_search_placeholder' => 'ভাড়াটিয়া, ভবন, ফ্ল্যাট বা রসিদ নম্বর খুঁজুন',
 ];
 
 

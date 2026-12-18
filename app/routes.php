@@ -29,6 +29,7 @@ $router->controller('payments', App\Controllers\PaymentsController::class);
 $router->controller('invoices', App\Controllers\InvoicesController::class);
 $router->controller('invoice-view', App\Controllers\InvoiceViewController::class);
 $router->controller('receipt', App\Controllers\ReceiptController::class);
+$router->controller('print-receipts', App\Controllers\PrintReceiptsController::class);
 $router->controller('expenses', App\Controllers\ExpensesController::class);
 $router->controller('reports', App\Controllers\ReportsController::class);
 
