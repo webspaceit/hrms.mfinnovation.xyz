@@ -173,6 +173,7 @@ $leftOffset = max(0, ($designWidth - $designWidth * $scale) / 2);
         .r-total .amt { font-size: 18px; font-weight: 700; color: #007c47; }
         .r-words { margin-top: 1.5mm; font-size: 11px; }
         .r-words .val { font-size: 13px; font-weight: 600; }
+        .r-words small { font-weight: 700; }
         .r-note { margin-top: 1mm; font-size: 11px; }
         .r-sign { position: absolute; right: 0; bottom: 0; text-align: center; z-index: 2; }
         .r-sign img { max-height: 8mm; width: auto; display: block; margin: 0 auto 0.5mm; }
