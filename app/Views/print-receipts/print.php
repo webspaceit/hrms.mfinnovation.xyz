@@ -89,7 +89,6 @@ $leftOffset = max(0, ($designWidth - $designWidth * $scale) / 2);
             width: 100%;
             overflow: hidden;
         }
-        .cell + .cell { margin-top: <?php echo $cellGap; ?>mm; }
         .cut-line {
             height: <?php echo $cellGap; ?>mm;
             display: flex;
