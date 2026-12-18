@@ -120,9 +120,12 @@ class PrintReceiptsController extends Controller {
             return [(int)$a['year'], (int)$a['month'], (int)$a['id']] <=> [(int)$b['year'], (int)$b['month'], (int)$b['id']];
         });
 
+        // Copy type: original (default) or tenant copy.
+        $copyType = (($_GET['copy'] ?? '') === 'tenant') ? 'tenant' : 'original';
+
         $items = [];
         foreach ($receipts as $r) {
-            $items[] = $this->buildItem($r);
+            $items[] = $this->buildItem($r, $copyType);
         }
 
         // Receipts per A4 page: 'all' fits every selected receipt on one
@@ -136,6 +139,7 @@ class PrintReceiptsController extends Controller {
             'items'       => $items,
             'currentLang' => \Lang::current(),
             'perPage'     => $perPage,
+            'copyType'    => $copyType,
             'selectedIds' => array_map(function ($r) { return (int)$r['id']; }, $receipts),
         ]);
     }
@@ -143,7 +147,7 @@ class PrintReceiptsController extends Controller {
     /**
      * Compute the labels and derived values one receipt needs.
      */
-    private function buildItem(array $receipt): array {
+    private function buildItem(array $receipt, string $copyType = 'original'): array {
         $currentLang = \Lang::current();
         $receiptNo = 'RMS-' . str_pad((string)$receipt['id'], 4, '0', STR_PAD_LEFT);
         $totalAmount = (float)$receipt['total_amount'];
@@ -237,7 +241,9 @@ class PrintReceiptsController extends Controller {
             ? BASE_URL . 'file.php?f=' . urlencode($receipt['signature'])
             : BASE_URL . 'assets/images/signature.jpg';
 
-        $copyLabel = $currentLang === 'bn' ? 'মূল কপি' : 'ORIGINAL COPY';
+        $copyLabel = $copyType === 'tenant'
+            ? ($currentLang === 'bn' ? 'ভাড়াটিয়া কপি' : 'TENANT COPY')
+            : ($currentLang === 'bn' ? 'মূল কপি' : 'ORIGINAL COPY');
 
         return [
             'receipt'           => $receipt,

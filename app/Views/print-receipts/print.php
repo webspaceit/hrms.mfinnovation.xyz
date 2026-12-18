@@ -6,6 +6,8 @@ $fontFamily = $isBn
     ? "'Noto Serif Bengali', 'SolaimanLipi', serif"
     : "'Helvetica Neue', Helvetica, Arial, sans-serif";
 $perPage = $perPage ?? 'all';
+$copyType = $copyType ?? 'original';
+$copySuffix = $copyType === 'tenant' ? '&copy=tenant' : '';
 $selectedIds = $selectedIds ?? array_map(function ($i) { return (int)$i['receipt']['id']; }, $items);
 $idsQuery = implode(',', $selectedIds);
 
@@ -43,6 +45,7 @@ $leftOffset = max(0, ($designWidth - $designWidth * $scale) / 2);
     <link href="https://fonts.googleapis.com/css2?family=Noto+Serif+Bengali:wght@400;500;600;700&display=swap" rel="stylesheet">
     <link href="https://cdn.jsdelivr.net/npm/bootstrap-icons@1.10.5/font/bootstrap-icons.css" rel="stylesheet">
     <link href="<?php echo asset('assets/css/style.css'); ?>" rel="stylesheet">
+    <script src="https://cdnjs.cloudflare.com/ajax/libs/html2pdf.js/0.10.1/html2pdf.bundle.min.js"></script>
     <style>
         @page { size: A4 portrait; margin: 0; }
         html, body { margin: 0; padding: 0; }
@@ -54,9 +57,17 @@ $leftOffset = max(0, ($designWidth - $designWidth * $scale) / 2);
             line-height: 1.35;
         }
         .toolbar {
-            max-width: 860px;
+            width: 210mm;
+            max-width: calc(100% - 16px);
             margin: 20px auto 10px;
+            padding: 0;
+            justify-content: flex-start;
         }
+        .toolbar-actions {
+            flex-wrap: nowrap;
+            white-space: nowrap;
+        }
+        .toolbar .btn-tool { min-width: 0; }
         .page {
             width: 210mm;
             height: 297mm;
@@ -117,6 +128,8 @@ $leftOffset = max(0, ($designWidth - $designWidth * $scale) / 2);
         .r-meta .copy { color: #DC2626; font-weight: 700; font-size: 11.5px; }
         .r-grid { display: flex; gap: 6mm; }
         .r-col { flex: 1; min-width: 0; }
+        .r-grid .r-col:first-child { flex: 1.35; }
+        .r-grid .r-col:last-child { flex: 1; }
         .r-row { display: flex; align-items: baseline; gap: 4px; padding: 1.1px 0; }
         .r-label { white-space: nowrap; font-weight: 600; color: #374151; font-size: 11px; }
         .r-val {
@@ -130,9 +143,16 @@ $leftOffset = max(0, ($designWidth - $designWidth * $scale) / 2);
             text-overflow: ellipsis;
             white-space: nowrap;
         }
+        .r-val-wrap {
+            white-space: normal;
+            overflow: visible;
+            text-overflow: clip;
+            line-height: 1.25;
+            font-size: 11.5px;
+        }
         .r-total {
             display: flex;
-            justify-content: space-between;
+            justify-content: flex-start;
             align-items: baseline;
             gap: 8px;
             margin-top: 2mm;
@@ -181,28 +201,35 @@ $leftOffset = max(0, ($designWidth - $designWidth * $scale) / 2);
 <body>
 
     <!-- Toolbar (hidden when printing) -->
-    <div class="toolbar no-print flex flex-wrap items-center justify-between gap-2">
+    <div class="toolbar no-print flex flex-wrap items-center gap-2">
         <a href="<?php echo url('print-receipts') . '?lang=' . rawurlencode($currentLang); ?>" class="btn btn-outline-secondary btn-sm">
             <i class="bi bi-arrow-left mr-1"></i><?php echo t('back'); ?>
         </a>
         <div class="toolbar-actions flex flex-wrap items-center gap-2">
             <span class="text-muted small"><?php echo $totalItems; ?> <?php echo t('receipts_to_print'); ?></span>
-            <select class="form-select form-select-sm" style="max-width: 190px;"
-                    onchange="location='<?php echo url('print-receipts'); ?>?ids=<?php echo e($idsQuery); ?>&per_page='+this.value+'&lang=<?php echo rawurlencode($currentLang); ?>'">
+            <select class="form-select form-select-sm" style="max-width: 170px; width: 170px;"
+                    onchange="location='<?php echo url('print-receipts'); ?>?ids=<?php echo e($idsQuery); ?>&per_page='+this.value+'&lang=<?php echo rawurlencode($currentLang); ?><?php echo $copySuffix; ?>'">
                 <option value="all" <?php echo $perPage === 'all' ? 'selected' : ''; ?>><?php echo $isBn ? 'সব রসিদ এক পাতায়' : 'All on one page'; ?></option>
                 <option value="2" <?php echo $perPage === '2' ? 'selected' : ''; ?>><?php echo $isBn ? 'প্রতি পাতায় ২টি' : '2 per page'; ?></option>
                 <option value="3" <?php echo $perPage === '3' ? 'selected' : ''; ?>><?php echo $isBn ? 'প্রতি পাতায় ৩টি' : '3 per page'; ?></option>
                 <option value="4" <?php echo $perPage === '4' ? 'selected' : ''; ?>><?php echo $isBn ? 'প্রতি পাতায় ৪টি' : '4 per page'; ?></option>
             </select>
             <?php if ($isBn): ?>
-                <a class="btn btn-outline-dark btn-sm" href="<?php echo url('print-receipts') . '?lang=en&per_page=' . rawurlencode($perPage) . '&ids=' . e($idsQuery); ?>"><i class="bi bi-translate mr-1"></i>English</a>
+                <a class="btn btn-outline-dark btn-sm btn-tool" href="<?php echo url('print-receipts') . '?lang=en&per_page=' . rawurlencode($perPage) . '&ids=' . e($idsQuery) . $copySuffix; ?>"><i class="bi bi-translate mr-1"></i>English</a>
             <?php else: ?>
-                <a class="btn btn-outline-dark btn-sm" href="<?php echo url('print-receipts') . '?lang=bn&per_page=' . rawurlencode($perPage) . '&ids=' . e($idsQuery); ?>"><i class="bi bi-translate mr-1"></i>বাংলা</a>
+                <a class="btn btn-outline-dark btn-sm btn-tool" href="<?php echo url('print-receipts') . '?lang=bn&per_page=' . rawurlencode($perPage) . '&ids=' . e($idsQuery) . $copySuffix; ?>"><i class="bi bi-translate mr-1"></i>বাংলা</a>
             <?php endif; ?>
-            <button class="btn btn-primary btn-sm" onclick="window.print()"><i class="bi bi-printer mr-1"></i><?php echo t('print'); ?></button>
+            <?php if ($copyType === 'original'): ?>
+                <a class="btn btn-outline-warning btn-sm btn-tool" href="<?php echo url('print-receipts') . '?ids=' . e($idsQuery) . '&per_page=' . rawurlencode($perPage) . '&lang=' . rawurlencode($currentLang) . '&copy=tenant'; ?>"><i class="bi bi-files mr-1"></i><?php echo $isBn ? 'ভাড়াটিয়া কপি' : 'Tenant Copy'; ?></a>
+            <?php else: ?>
+                <a class="btn btn-outline-secondary btn-sm btn-tool" href="<?php echo url('print-receipts') . '?ids=' . e($idsQuery) . '&per_page=' . rawurlencode($perPage) . '&lang=' . rawurlencode($currentLang); ?>"><i class="bi bi-file-earmark mr-1"></i><?php echo $isBn ? 'মূল কপি' : 'Original'; ?></a>
+            <?php endif; ?>
+            <button class="btn btn-primary btn-sm btn-tool" onclick="window.print()"><i class="bi bi-printer mr-1"></i><?php echo t('print'); ?></button>
+            <button class="btn btn-outline-secondary btn-sm btn-tool" onclick="downloadPDF()"><i class="bi bi-file-earmark-pdf mr-1"></i><?php echo t('download_pdf'); ?></button>
         </div>
     </div>
 
+    <div id="printArea">
     <?php foreach ($pages as $pageItems): ?>
     <div class="page">
         <?php foreach ($pageItems as $item): ?>
@@ -246,7 +273,7 @@ $leftOffset = max(0, ($designWidth - $designWidth * $scale) / 2);
                             <div class="r-type"><?php echo $isBn ? e($typeLabel) : e(strtoupper($typeLabel)); ?></div>
                         </div>
                         <div class="r-meta">
-                            <div class="copy"><?php echo e($copyLabel); ?></div>
+                            <div class="copy" style="<?php echo $copyType === 'tenant' ? 'color:#b45309;' : ''; ?>"><?php echo e($copyLabel); ?></div>
                             <div><?php echo t('receipt_no_short'); ?>: <?php echo e(bnNumeral($receiptNo)); ?></div>
                             <div><?php echo t('date'); ?>: <?php echo e(bnNumeral($formattedDate)); ?></div>
                             <div style="font-weight:700; color:<?php echo $paymentStatus === 'paid' ? '#15803d' : ($paymentStatus === 'partial' ? '#b45309' : '#b91c1c'); ?>;">
@@ -286,7 +313,7 @@ $leftOffset = max(0, ($designWidth - $designWidth * $scale) / 2);
                             <?php endif; ?>
                             <div class="r-row">
                                 <span class="r-label"><?php echo $isBn ? 'ঠিকানা' : 'Address'; ?> :</span>
-                                <span class="r-val"><?php echo e(localizeText($receipt['building_address'])); ?></span>
+                                <span class="r-val r-val-wrap"><?php echo e(localizeText($receipt['building_address'])); ?></span>
                             </div>
                             <div class="r-row">
                                 <span class="r-label"><?php echo $isBn ? 'মালিকের নাম' : 'Landlord Name'; ?> :</span>
@@ -369,7 +396,7 @@ $leftOffset = max(0, ($designWidth - $designWidth * $scale) / 2);
                         <small class="text-uppercase text-muted"><?php echo t('taka_only'); ?></small>
                     </div>
 
-                    <?php if (!empty($receipt['note'])): ?>
+                    <?php if ($propertyType !== 'shop' && !empty($receipt['note'])): ?>
                     <div class="r-note">
                         <strong><?php echo t('note'); ?>:</strong>
                         <span style="<?php echo $noteStyle; ?>"><?php echo e(localizeText($receipt['note'])); ?></span>
@@ -386,6 +413,35 @@ $leftOffset = max(0, ($designWidth - $designWidth * $scale) / 2);
         <?php endforeach; ?>
     </div>
     <?php endforeach; ?>
+    </div>
+
+    <script>
+    function downloadPDF() {
+        if (typeof html2pdf === 'undefined') {
+            alert('PDF generation library not loaded. Please refresh the page.');
+            return;
+        }
+        var pages = document.querySelectorAll('#printArea .page');
+        pages.forEach(function (p) {
+            p.style.margin = '0';
+            p.style.boxShadow = 'none';
+        });
+        var opt = {
+            margin: 0,
+            filename: 'receipts-<?php echo e($idsQuery); ?>.pdf',
+            image: { type: 'jpeg', quality: 0.98 },
+            html2canvas: { scale: 2, useCORS: true, logging: false, backgroundColor: '#fff' },
+            jsPDF: { unit: 'mm', format: 'a4', orientation: 'portrait' },
+            pagebreak: { mode: ['css', 'legacy'], after: '.page' }
+        };
+        html2pdf().set(opt).from(document.getElementById('printArea')).save().finally(function () {
+            pages.forEach(function (p) {
+                p.style.margin = '';
+                p.style.boxShadow = '';
+            });
+        });
+    }
+    </script>
 
 </body>
 </html>
