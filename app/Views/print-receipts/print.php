@@ -90,6 +90,16 @@ $leftOffset = max(0, ($designWidth - $designWidth * $scale) / 2);
             overflow: hidden;
         }
         .cell + .cell { margin-top: <?php echo $cellGap; ?>mm; }
+        .cut-line {
+            height: <?php echo $cellGap; ?>mm;
+            display: flex;
+            align-items: center;
+        }
+        .cut-line span {
+            display: block;
+            width: 100%;
+            border-top: 1px dotted #6b7280;
+        }
         .receipt-inner {
             position: absolute;
             width: <?php echo $designWidth; ?>mm;
@@ -233,7 +243,7 @@ $leftOffset = max(0, ($designWidth - $designWidth * $scale) / 2);
     <div id="printArea">
     <?php foreach ($pages as $pageItems): ?>
     <div class="page">
-        <?php foreach ($pageItems as $item): ?>
+        <?php foreach ($pageItems as $itemIdx => $item): ?>
         <?php
             $receipt = $item['receipt'];
             $receiptNo = $item['receiptNo'];
@@ -411,6 +421,9 @@ $leftOffset = max(0, ($designWidth - $designWidth * $scale) / 2);
                 </div>
             </div>
         </div>
+        <?php if ($itemIdx < count($pageItems) - 1): ?>
+        <div class="cut-line"><span></span></div>
+        <?php endif; ?>
         <?php endforeach; ?>
     </div>
     <?php endforeach; ?>
