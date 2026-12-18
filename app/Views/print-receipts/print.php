@@ -236,7 +236,7 @@ $leftOffset = max(0, ($designWidth - $designWidth * $scale) / 2);
             <?php else: ?>
                 <a class="btn btn-outline-secondary btn-sm btn-tool" href="<?php echo url('print-receipts') . '?ids=' . e($idsQuery) . '&per_page=' . rawurlencode($perPage) . '&lang=' . rawurlencode($currentLang); ?>"><i class="bi bi-file-earmark mr-1"></i><?php echo $isBn ? 'মূল কপি' : 'Original'; ?></a>
             <?php endif; ?>
-            <button class="btn btn-primary btn-sm btn-tool" onclick="window.print()"><i class="bi bi-printer mr-1"></i><?php echo t('print'); ?></button>
+            <button class="btn btn-primary btn-sm btn-tool" onclick="printReceipts()"><i class="bi bi-printer mr-1"></i><?php echo t('print'); ?></button>
             <button class="btn btn-outline-secondary btn-sm btn-tool" onclick="downloadPDF()"><i class="bi bi-file-earmark-pdf mr-1"></i><?php echo t('download_pdf'); ?></button>
         </div>
     </div>
@@ -430,7 +430,44 @@ $leftOffset = max(0, ($designWidth - $designWidth * $scale) / 2);
     <?php endforeach; ?>
     </div>
 
+    <?php
+        $pdfFirst = $items[0]['receipt'] ?? [];
+        $pdfLast = $items[count($items) - 1]['receipt'] ?? $pdfFirst;
+        $pdfTenant = trim((string)($pdfFirst['tenant_name'] ?? 'Tenant'));
+        $pdfShortMonth = function ($m) { return $m >= 1 && $m <= 12 ? date('M', mktime(0, 0, 0, (int)$m, 1)) : ''; };
+        $pdfFromMonth = $pdfShortMonth($pdfFirst['month'] ?? 0);
+        $pdfFromYear = (int)($pdfFirst['year'] ?? 0);
+        $pdfToMonth = $pdfShortMonth($pdfLast['month'] ?? 0);
+        $pdfToYear = (int)($pdfLast['year'] ?? 0);
+        $pdfPrefix = trim(preg_replace('/[^\p{L}\p{N}]+/u', '_', $pdfTenant), '_');
+        if ($pdfPrefix === '') { $pdfPrefix = 'Tenant'; }
+        if ($pdfFromMonth === $pdfToMonth && $pdfFromYear === $pdfToYear) {
+            $pdfRange = $pdfFromMonth . '_' . $pdfFromYear;
+        } elseif ($pdfFromYear === $pdfToYear) {
+            $pdfRange = $pdfFromMonth . '_to_' . $pdfToMonth . '_' . $pdfFromYear;
+        } else {
+            $pdfRange = $pdfFromMonth . '_' . $pdfFromYear . '_to_' . $pdfToMonth . '_' . $pdfToYear;
+        }
+        $pdfName = $pdfPrefix . '_' . $pdfRange;
+    ?>
     <script>
+    var pdfBaseName = '<?php echo e($pdfName); ?>';
+    var originalTitle = document.title;
+    function buildPdfFileName() {
+        var now = new Date();
+        var p2 = function (n) { return String(n).padStart(2, '0'); };
+        return pdfBaseName + '_' + p2(now.getHours()) + p2(now.getMinutes()) + p2(now.getSeconds()) + '.pdf';
+    }
+    function printReceipts() {
+        document.title = buildPdfFileName().replace(/\.pdf$/i, '');
+        window.print();
+    }
+    window.addEventListener('beforeprint', function () {
+        document.title = buildPdfFileName().replace(/\.pdf$/i, '');
+    });
+    window.addEventListener('afterprint', function () {
+        document.title = originalTitle;
+    });
     function downloadPDF() {
         if (typeof html2pdf === 'undefined') {
             alert('PDF generation library not loaded. Please refresh the page.');
@@ -441,32 +478,9 @@ $leftOffset = max(0, ($designWidth - $designWidth * $scale) / 2);
             p.style.margin = '0';
             p.style.boxShadow = 'none';
         });
-        <?php
-            $pdfFirst = $items[0]['receipt'] ?? [];
-            $pdfLast = $items[count($items) - 1]['receipt'] ?? $pdfFirst;
-            $pdfTenant = trim((string)($pdfFirst['tenant_name'] ?? 'Tenant'));
-            $pdfShortMonth = function ($m) { return $m >= 1 && $m <= 12 ? date('M', mktime(0, 0, 0, (int)$m, 1)) : ''; };
-            $pdfFromMonth = $pdfShortMonth($pdfFirst['month'] ?? 0);
-            $pdfFromYear = (int)($pdfFirst['year'] ?? 0);
-            $pdfToMonth = $pdfShortMonth($pdfLast['month'] ?? 0);
-            $pdfToYear = (int)($pdfLast['year'] ?? 0);
-            $pdfPrefix = trim(preg_replace('/[^\p{L}\p{N}]+/u', '_', $pdfTenant), '_');
-            if ($pdfPrefix === '') { $pdfPrefix = 'Tenant'; }
-            if ($pdfFromMonth === $pdfToMonth && $pdfFromYear === $pdfToYear) {
-                $pdfRange = $pdfFromMonth . '_' . $pdfFromYear;
-            } elseif ($pdfFromYear === $pdfToYear) {
-                $pdfRange = $pdfFromMonth . '_to_' . $pdfToMonth . '_' . $pdfFromYear;
-            } else {
-                $pdfRange = $pdfFromMonth . '_' . $pdfFromYear . '_to_' . $pdfToMonth . '_' . $pdfToYear;
-            }
-            $pdfName = $pdfPrefix . '_' . $pdfRange;
-        ?>
-        var now = new Date();
-        var p2 = function (n) { return String(n).padStart(2, '0'); };
-        var timePart = p2(now.getHours()) + p2(now.getMinutes()) + p2(now.getSeconds());
         var opt = {
             margin: 0,
-            filename: '<?php echo e($pdfName); ?>_' + timePart + '.pdf',
+            filename: buildPdfFileName(),
             image: { type: 'jpeg', quality: 0.98 },
             html2canvas: { scale: 2, useCORS: true, logging: false, backgroundColor: '#fff' },
             jsPDF: { unit: 'mm', format: 'a4', orientation: 'portrait' },
