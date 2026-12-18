@@ -434,29 +434,50 @@ $leftOffset = max(0, ($designWidth - $designWidth * $scale) / 2);
         $pdfFirst = $items[0]['receipt'] ?? [];
         $pdfLast = $items[count($items) - 1]['receipt'] ?? $pdfFirst;
         $pdfTenant = trim((string)($pdfFirst['tenant_name'] ?? 'Tenant'));
-        $pdfShortMonth = function ($m) { return $m >= 1 && $m <= 12 ? date('M', mktime(0, 0, 0, (int)$m, 1)) : ''; };
+        if ($isBn) { $pdfTenant = localizeName($pdfTenant); }
+        $pdfShortMonth = function ($m) use ($isBn) {
+            if ($m < 1 || $m > 12) { return ''; }
+            if ($isBn) {
+                $bnShort = [1 => 'জানু', 2 => 'ফেব্রু', 3 => 'মার্চ', 4 => 'এপ্রি', 5 => 'মে', 6 => 'জুন',
+                            7 => 'জুলা', 8 => 'আগ', 9 => 'সেপ্টে', 10 => 'অক্টো', 11 => 'নভে', 12 => 'ডিসে'];
+                return $bnShort[(int)$m];
+            }
+            return date('M', mktime(0, 0, 0, (int)$m, 1));
+        };
+        $pdfYear = function ($y) use ($isBn) {
+            return $isBn ? bnNumeral((string)(int)$y) : (string)(int)$y;
+        };
         $pdfFromMonth = $pdfShortMonth($pdfFirst['month'] ?? 0);
-        $pdfFromYear = (int)($pdfFirst['year'] ?? 0);
+        $pdfFromYear = $pdfYear($pdfFirst['year'] ?? 0);
         $pdfToMonth = $pdfShortMonth($pdfLast['month'] ?? 0);
-        $pdfToYear = (int)($pdfLast['year'] ?? 0);
+        $pdfToYear = $pdfYear($pdfLast['year'] ?? 0);
         $pdfPrefix = trim(preg_replace('/[^\p{L}\p{N}]+/u', '_', $pdfTenant), '_');
-        if ($pdfPrefix === '') { $pdfPrefix = 'Tenant'; }
+        if ($pdfPrefix === '') { $pdfPrefix = $isBn ? 'ভাড়াটিয়া' : 'Tenant'; }
         if ($pdfFromMonth === $pdfToMonth && $pdfFromYear === $pdfToYear) {
             $pdfRange = $pdfFromMonth . '_' . $pdfFromYear;
         } elseif ($pdfFromYear === $pdfToYear) {
-            $pdfRange = $pdfFromMonth . '_to_' . $pdfToMonth . '_' . $pdfFromYear;
+            $pdfRange = $pdfFromMonth . '_থেকে_' . $pdfToMonth . '_' . $pdfFromYear;
+            if (!$isBn) { $pdfRange = $pdfFromMonth . '_to_' . $pdfToMonth . '_' . $pdfFromYear; }
         } else {
-            $pdfRange = $pdfFromMonth . '_' . $pdfFromYear . '_to_' . $pdfToMonth . '_' . $pdfToYear;
+            $pdfRange = $pdfFromMonth . '_' . $pdfFromYear . '_থেকে_' . $pdfToMonth . '_' . $pdfToYear;
+            if (!$isBn) { $pdfRange = $pdfFromMonth . '_' . $pdfFromYear . '_to_' . $pdfToMonth . '_' . $pdfToYear; }
         }
         $pdfName = $pdfPrefix . '_' . $pdfRange;
     ?>
     <script>
     var pdfBaseName = '<?php echo e($pdfName); ?>';
+    var pdfIsBn = <?php echo $isBn ? 'true' : 'false'; ?>;
     var originalTitle = document.title;
+    function bnDigits(s) {
+        if (!pdfIsBn) { return s; }
+        var map = ['০','১','২','৩','৪','৫','৬','৭','৮','৯'];
+        return String(s).replace(/[0-9]/g, function (d) { return map[+d]; });
+    }
     function buildPdfFileName() {
         var now = new Date();
         var p2 = function (n) { return String(n).padStart(2, '0'); };
-        return pdfBaseName + '_' + p2(now.getHours()) + p2(now.getMinutes()) + p2(now.getSeconds()) + '.pdf';
+        var time = bnDigits(p2(now.getHours()) + p2(now.getMinutes()) + p2(now.getSeconds()));
+        return pdfBaseName + '_' + time + '.pdf';
     }
     function printReceipts() {
         document.title = buildPdfFileName().replace(/\.pdf$/i, '');
