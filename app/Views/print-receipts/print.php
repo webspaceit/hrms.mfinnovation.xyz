@@ -451,7 +451,7 @@ $leftOffset = max(0, ($designWidth - $designWidth * $scale) / 2);
         $pdfFromYear = $pdfYear($pdfFirst['year'] ?? 0);
         $pdfToMonth = $pdfShortMonth($pdfLast['month'] ?? 0);
         $pdfToYear = $pdfYear($pdfLast['year'] ?? 0);
-        $pdfPrefix = trim(preg_replace('/[^\p{L}\p{N}]+/u', '_', $pdfTenant), '_');
+        $pdfPrefix = trim(preg_replace('/[^\p{L}\p{M}\p{N}]+/u', '_', $pdfTenant), '_');
         if ($pdfPrefix === '') { $pdfPrefix = $isBn ? 'ভাড়াটিয়া' : 'Tenant'; }
         if ($pdfFromMonth === $pdfToMonth && $pdfFromYear === $pdfToYear) {
             $pdfRange = $pdfFromMonth . '_' . $pdfFromYear;
