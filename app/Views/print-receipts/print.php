@@ -498,6 +498,9 @@ $leftOffset = max(0, ($designWidth - $designWidth * $scale) / 2);
         pages.forEach(function (p) {
             p.style.margin = '0';
             p.style.boxShadow = 'none';
+            p.style.height = '296.5mm';
+            p.style.pageBreakAfter = 'auto';
+            p.style.breakAfter = 'auto';
         });
         var opt = {
             margin: 0,
@@ -511,6 +514,9 @@ $leftOffset = max(0, ($designWidth - $designWidth * $scale) / 2);
             pages.forEach(function (p) {
                 p.style.margin = '';
                 p.style.boxShadow = '';
+                p.style.height = '';
+                p.style.pageBreakAfter = '';
+                p.style.breakAfter = '';
             });
         });
     }
