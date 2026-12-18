@@ -89,6 +89,7 @@ $leftOffset = max(0, ($designWidth - $designWidth * $scale) / 2);
             width: 100%;
             overflow: hidden;
         }
+        .cell + .cell { margin-top: <?php echo $cellGap; ?>mm; }
         .cut-line {
             height: <?php echo $cellGap; ?>mm;
             display: flex;
@@ -130,7 +131,7 @@ $leftOffset = max(0, ($designWidth - $designWidth * $scale) / 2);
             border-radius: 12px;
             font-size: 10px;
             font-weight: 600;
-            margin-top: 2px;
+            margin-top: <?php echo $isBn ? '6px' : '2px'; ?>;
             letter-spacing: <?php echo $isBn ? '0' : '0.5px'; ?>;
         }
         .r-meta { text-align: right; font-size: 10.5px; line-height: 1.35; }
