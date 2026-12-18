@@ -178,7 +178,7 @@ $leftOffset = max(0, ($designWidth - $designWidth * $scale) / 2);
             top: 50%;
             left: 50%;
             transform: translate(-50%, -50%) rotate(-30deg);
-            font-size: 54px;
+            font-size: 76px;
             font-weight: 900;
             white-space: nowrap;
             pointer-events: none;
