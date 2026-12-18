@@ -98,7 +98,8 @@ $leftOffset = max(0, ($designWidth - $designWidth * $scale) / 2);
         .cut-line::before {
             content: '';
             flex: 1;
-            border-top: 1px dotted #9ca3af;
+            width: 100%;
+            border-top: 2px dotted #374151;
         }
         .receipt-inner {
             position: absolute;
