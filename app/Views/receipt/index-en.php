@@ -161,6 +161,7 @@
             border-top: 2px dashed #333;
             padding-top: 6px;
             font-size: 14px;
+            font-weight: 700;
             color: #555;
         }
         .sig-img {
