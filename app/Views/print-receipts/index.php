@@ -30,14 +30,23 @@ if ($filterYear) {
     <div class="filter-bar mb-3 flex flex-wrap items-center gap-2">
         <span class="filter-label"><i class="bi bi-funnel mr-1"></i> <?php echo t('filter'); ?></span>
         <select class="form-select form-select-sm" style="max-width: 240px;"
-                onchange="location='<?php echo url('print-receipts'); ?>?year=<?php echo (int)$filterYear; ?>&building='+this.value+'&lang=<?php echo rawurlencode($currentLang); ?>'">
+                onchange="location='<?php echo url('print-receipts'); ?>?year=<?php echo (int)$filterYear; ?>&building='+this.value+'&tenant=0&lang=<?php echo rawurlencode($currentLang); ?>'">
             <option value="0"><?php echo t('all'); ?> <?php echo t('buildings'); ?></option>
             <?php foreach ($buildingOptions as $bid => $bname): ?>
                 <option value="<?php echo (int)$bid; ?>" <?php echo $filterBuilding == $bid ? 'selected' : ''; ?>><?php echo e($bname); ?></option>
             <?php endforeach; ?>
         </select>
+        <?php if ($filterBuilding): ?>
+        <select class="form-select form-select-sm" style="max-width: 240px;"
+                onchange="location='<?php echo url('print-receipts'); ?>?building=<?php echo (int)$filterBuilding; ?>&year=<?php echo (int)$filterYear; ?>&tenant='+this.value+'&lang=<?php echo rawurlencode($currentLang); ?>'">
+            <option value="0"><?php echo t('all'); ?> <?php echo t('tenants'); ?></option>
+            <?php foreach ($tenantOptions as $tid => $tname): ?>
+                <option value="<?php echo (int)$tid; ?>" <?php echo $filterTenant == $tid ? 'selected' : ''; ?>><?php echo e($tname); ?></option>
+            <?php endforeach; ?>
+        </select>
+        <?php endif; ?>
         <select class="form-select form-select-sm" style="max-width: 140px;"
-                onchange="location='<?php echo url('print-receipts'); ?>?building=<?php echo (int)$filterBuilding; ?>&year='+this.value+'&lang=<?php echo rawurlencode($currentLang); ?>'">
+                onchange="location='<?php echo url('print-receipts'); ?>?building=<?php echo (int)$filterBuilding; ?>&year='+this.value+'&tenant=<?php echo (int)$filterTenant; ?>&lang=<?php echo rawurlencode($currentLang); ?>'">
             <option value="0"><?php echo t('all'); ?> <?php echo t('payment_year'); ?></option>
             <?php foreach ($yearOptions as $yr): ?>
                 <option value="<?php echo (int)$yr; ?>" <?php echo $filterYear == $yr ? 'selected' : ''; ?>><?php echo bnNumeral($yr); ?></option>

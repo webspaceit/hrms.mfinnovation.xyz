@@ -38,6 +38,26 @@ class PrintReceiptsController extends Controller {
 
         $filterBuilding = isset($_GET['building']) ? (int)$_GET['building'] : 0;
         $filterYear = isset($_GET['year']) ? (int)$_GET['year'] : 0;
+        $filterTenant = isset($_GET['tenant']) ? (int)$_GET['tenant'] : 0;
+
+        // Tenants of the selected building
+        $tenantOptions = [];
+        if ($filterBuilding) {
+            foreach ($payments as $p) {
+                if ((int)($p['building_id'] ?? 0) !== $filterBuilding) {
+                    continue;
+                }
+                $tid = (int)($p['tenant_id'] ?? 0);
+                if ($tid && !isset($tenantOptions[$tid])) {
+                    $label = localizeName($p['tenant_name'] ?? '');
+                    if (!empty($p['flat_no'])) {
+                        $label .= ' - ' . bnFlatCode($p['flat_no']);
+                    }
+                    $tenantOptions[$tid] = $label;
+                }
+            }
+            ksort($tenantOptions);
+        }
 
         // Options for the filter dropdowns
         $buildingOptions = [];
@@ -62,6 +82,9 @@ class PrintReceiptsController extends Controller {
                 continue;
             }
             if ($filterYear && (int)($p['year'] ?? 0) !== $filterYear) {
+                continue;
+            }
+            if ($filterTenant && (int)($p['tenant_id'] ?? 0) !== $filterTenant) {
                 continue;
             }
             $status = strtolower((string)($p['inv_status_effective'] ?? $p['payment_status'] ?? ''));
@@ -92,8 +115,10 @@ class PrintReceiptsController extends Controller {
             'rows'            => $rows,
             'buildingOptions' => $buildingOptions,
             'yearOptions'     => array_keys($yearOptions),
+            'tenantOptions'   => $tenantOptions,
             'filterBuilding'  => $filterBuilding,
             'filterYear'      => $filterYear,
+            'filterTenant'    => $filterTenant,
             'currentLang'     => \Lang::current(),
         ]);
     }
