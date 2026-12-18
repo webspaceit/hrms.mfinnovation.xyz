@@ -25,7 +25,7 @@ $pages = array_chunk($items, $perSheet);
 
 // A4 = 210 x 297 mm. Page padding 8 mm, 3 mm gap between receipts.
 $pageInnerHeight = 297 - 16; // 281 mm
-$cellGap = 3;                // mm
+$cellGap = 8;                // mm
 $cellHeight = ($pageInnerHeight - ($perSheet - 1) * $cellGap) / $perSheet;
 // Each receipt is designed at 194 x 92 mm and scaled down to fit its cell.
 $designHeight = 92;
