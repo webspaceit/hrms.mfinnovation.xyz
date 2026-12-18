@@ -169,7 +169,7 @@ $leftOffset = max(0, ($designWidth - $designWidth * $scale) / 2);
         .r-sign .line {
             border-top: 1px dashed #333;
             padding-top: 1px;
-            font-size: 9px;
+            font-size: 11.5px;
             color: #555;
             min-width: 38mm;
         }
