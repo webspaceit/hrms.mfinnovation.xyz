@@ -107,7 +107,7 @@ $leftOffset = max(0, ($designWidth - $designWidth * $scale) / 2);
             box-sizing: border-box;
             border: 2.5px double #007c47;
             border-radius: 3px;
-            padding: 3mm 6mm;
+            padding: 1.5mm 6mm 3mm 6mm;
             background: #fff;
             overflow: hidden;
             transform-origin: top left;
@@ -120,35 +120,40 @@ $leftOffset = max(0, ($designWidth - $designWidth * $scale) / 2);
             align-items: flex-start;
             border-bottom: 1px solid #d1d5db;
             padding-bottom: 1.5mm;
-            margin-bottom: 2mm;
+            margin-bottom: 1mm;
         }
         .r-title { font-size: 23px; font-weight: 700; color: #007c47; margin: 0; line-height: 1.1; }
         .r-type {
             display: inline-block;
             background: #007c47;
             color: #fff;
-            padding: 1px 12px;
+            padding: <?php echo $isBn ? '2px 14px' : '1px 12px'; ?>;
             border-radius: 12px;
-            font-size: 10px;
+            font-size: <?php echo $isBn ? '12px' : '11px'; ?>;
             font-weight: 600;
             margin-top: <?php echo $isBn ? '6px' : '2px'; ?>;
             letter-spacing: <?php echo $isBn ? '0' : '0.5px'; ?>;
         }
-        .r-meta { text-align: right; font-size: 10.5px; line-height: 1.35; }
-        .r-meta .copy { color: #DC2626; font-weight: 700; font-size: 11.5px; }
+        .r-meta { text-align: right; font-size: <?php echo $isBn ? '12.5px' : '12px'; ?>; line-height: 1.2; }
+        .r-meta .copy { color: #DC2626; font-weight: 700; font-size: <?php echo $isBn ? '13.5px' : '13px'; ?>; }
         .r-grid { display: flex; gap: 6mm; }
         .r-col { flex: 1; min-width: 0; }
         .r-grid .r-col:first-child { flex: 1.35; }
         .r-grid .r-col:last-child { flex: 1; }
-        .r-row { display: flex; align-items: baseline; gap: 4px; padding: 1.1px 0; }
-        .r-label { white-space: nowrap; font-weight: 600; color: #374151; font-size: 11px; }
+        .r-row { display: flex; align-items: baseline; gap: 4px; padding: 0.8px 0; }
+        .r-label { 
+            white-space: nowrap; 
+            font-weight: 600; 
+            color: #374151; 
+            font-size: <?php echo $isBn ? '15px' : '13.5px'; ?>; 
+        }
         .r-val {
             flex: 1;
             min-width: 0;
             border-bottom: 1px dotted #9ca3af;
             color: #007c47;
             font-weight: 600;
-            font-size: 11.5px;
+            font-size: <?php echo $isBn ? '15.5px' : '14px'; ?>;
             overflow: hidden;
             text-overflow: ellipsis;
             white-space: nowrap;
@@ -158,25 +163,26 @@ $leftOffset = max(0, ($designWidth - $designWidth * $scale) / 2);
             overflow: visible;
             text-overflow: clip;
             line-height: 1.25;
-            font-size: 11.5px;
+            font-size: <?php echo $isBn ? '15.5px' : '14px'; ?>;
         }
         .r-total {
             display: flex;
             justify-content: flex-start;
             align-items: baseline;
             gap: 8px;
-            margin-top: 2mm;
-            padding-top: 1.5mm;
+            margin-top: 1.5mm;
+            padding-top: 1mm;
             border-top: 1px solid #d1d5db;
         }
-        .r-total .lbl { font-weight: 700; font-size: 12px; white-space: nowrap; }
-        .r-total .amt { font-size: 18px; font-weight: 700; color: #007c47; }
-        .r-words { margin-top: 1.5mm; font-size: 11px; }
-        .r-words .val { font-size: 13px; font-weight: 600; }
+        .r-total .lbl { font-weight: 700; font-size: <?php echo $isBn ? '14px' : '13px'; ?>; white-space: nowrap; }
+        .r-total .amt { font-size: <?php echo $isBn ? '20px' : '19px'; ?>; font-weight: 700; color: #007c47; }
+        .r-words { margin-top: 1mm; font-size: <?php echo $isBn ? '12px' : '11px'; ?>; line-height: 1.2; }
+        .r-words .val { font-size: <?php echo $isBn ? '14px' : '13px'; ?>; font-weight: 600; }
+        .r-words small { font-weight: 700; }
         .r-words small { font-weight: 700; }
         .r-note { margin-top: 1mm; font-size: 11px; }
-        .r-sign { position: absolute; right: 0; bottom: 0; text-align: center; z-index: 2; }
-        .r-sign img { max-height: 8mm; width: auto; display: block; margin: 0 auto 0.5mm; }
+        .r-sign { position: absolute; right: 0; bottom: 0; text-align: center; z-index: 2; max-height: 15mm; overflow: visible; }
+        .r-sign img { max-height: 10mm; max-width: 45mm; width: auto; height: auto; display: block; margin: 0 auto 0.5mm; object-fit: contain; }
         .r-sign .line {
             border-top: 1px dashed #333;
             padding-top: 1px;
