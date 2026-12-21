@@ -170,8 +170,8 @@ $leftOffset = max(0, ($designWidth - $designWidth * $scale) / 2);
             justify-content: flex-start;
             align-items: baseline;
             gap: 8px;
-            margin-top: 1.5mm;
-            padding-top: 1mm;
+            margin-top: 0.3mm;
+            padding-top: 0.5mm;
             border-top: 1px solid #d1d5db;
         }
         .r-total .lbl { font-weight: 700; font-size: <?php echo $isBn ? '14px' : '13px'; ?>; white-space: nowrap; }
