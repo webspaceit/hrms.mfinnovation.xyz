@@ -46,6 +46,11 @@ you only add the config file and paste one key into the admin panel.
    settings**. (Alternatively define `FCM_SERVICE_ACCOUNT_FILE` in `config/config.php`
    pointing at a JSON file outside the web root.)
 
+   > **Never commit the service-account key.** `*-firebase-adminsdk-*.json` and
+   > `service-account*.json` are git-ignored here; the key is a server-side secret
+   > (GitHub push protection rejects it if it reaches a commit). Keep the downloaded
+   > file out of the repo and paste its contents into the admin panel instead.
+
 ## 2. Build the APK
 
 Requirements: JDK 17 (Android Studio's bundled JBR is fine) and Android SDK 36.
