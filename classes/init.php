@@ -40,6 +40,16 @@ if (!defined('SESSION_NAME')) {
     define('SESSION_NAME', 'rms_session');
 }
 
+// How long a login stays valid without being used (seconds): 30 days.
+// The server's default session.gc_maxlifetime is only 24 minutes (1440s),
+// so a signed-in tenant who left the app alone for half an hour was
+// logged out on the next launch. Used as the session cookie lifetime
+// (so the browser/Android WebView keeps the cookie across restarts) and
+// as the session data lifetime.
+if (!defined('SESSION_LIFETIME')) {
+    define('SESSION_LIFETIME', 60 * 60 * 24 * 30);
+}
+
 // Application settings
 if (!defined('SITE_NAME')) {
     define('SITE_NAME', 'Rent Management System');

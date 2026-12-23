@@ -114,4 +114,49 @@
         unregister: unregisterToken,
         register: function () { return Push.register(); }
     };
+
+    // ---- keep the last visited page ----
+    // Capacitor always loads server.url (the site root) when the app comes
+    // back from the background. On the site root a signed-in tenant is
+    // redirected to the dashboard, so every time the user tapped the app icon
+    // they lost the page they were on; and if that redirect happened to miss
+    // the session they landed on the public landing page instead.
+    // Remember where they stopped, and when the app starts at the root, go
+    // back there. Only for the same origin and only for internal pages.
+    var LAST_PAGE_KEY = 'rms_last_page';
+    var ROOT_PATH = (function () {
+        try { return new URL(BASE, location.origin).pathname; } catch (e) { return '/'; }
+    })();
+
+    function isRootPath(pathname) {
+        return pathname === ROOT_PATH || pathname === ROOT_PATH.replace(/\/$/, '') + '/index.php';
+    }
+
+    function rememberPage() {
+        if (!location.pathname || location.pathname.indexOf('/ajax/') !== -1) return;
+        if (isRootPath(location.pathname)) return;
+        try {
+            localStorage.setItem(LAST_PAGE_KEY, location.href);
+        } catch (e) { /* private mode */ }
+    }
+
+    function restorePage() {
+        if (!isRootPath(location.pathname) || location.search) return;
+        var saved = null;
+        try { saved = localStorage.getItem(LAST_PAGE_KEY); } catch (e) { /* ignore */ }
+        if (!saved) return;
+        try {
+            var u = new URL(saved, location.origin);
+            if (u.origin !== location.origin || isRootPath(u.pathname)) return;
+            // Never bounce to a logout URL that might have been stored.
+            if (/tenant-logout|logout/i.test(u.pathname)) return;
+            location.replace(u.toString());
+        } catch (e) { /* ignore malformed */ }
+    }
+
+    restorePage();
+    rememberPage();
+    document.addEventListener('visibilitychange', function () {
+        if (document.visibilityState === 'visible') rememberPage();
+    });
 })();
