@@ -6,3 +6,8 @@ android/local.properties
 android/app/google-services.json
 *.apk
 *.aab
+
+# Firebase service-account keys are server-side secrets - never commit them.
+# (The server-side key goes in Settings -> Rent reminders, not in the repo.)
+*-firebase-adminsdk-*.json
+service-account*.json
