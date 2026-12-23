@@ -1,0 +1,21 @@
+{
+  "appId": "xyz.mfinnovation.rms",
+  "appName": "RMS",
+  "webDir": "www",
+  "server": {
+    "url": "https://hrms.mfinnovation.xyz/",
+    "androidScheme": "https",
+    "cleartext": false,
+    "allowNavigation": ["hrms.mfinnovation.xyz"]
+  },
+  "android": {
+    "allowMixedContent": false,
+    "backgroundColor": "#003820",
+    "webContentsDebuggingEnabled": false
+  },
+  "plugins": {
+    "PushNotifications": {
+      "presentationOptions": ["badge", "sound", "alert"]
+    }
+  }
+}

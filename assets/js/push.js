@@ -32,6 +32,11 @@
     var VAPID = d.vapid || '';
     var busy = false;
 
+    // Inside the Android app (mobile/) notifications go through Firebase and
+    // native_push.js, not the browser PushManager. Show the native state.
+    var NATIVE = !!(window.Capacitor && typeof window.Capacitor.isNativePlatform === 'function'
+        && window.Capacitor.isNativePlatform());
+
     function setState(state) {
         button.disabled = state === 'unsupported' || state === 'blocked' || busy;
         if (state === 'subscribed') {
@@ -67,6 +72,18 @@
             credentials: 'same-origin',
             body: formData
         }).then(function (r) { return r.json().catch(function () { return {}; }); });
+    }
+
+    if (NATIVE) {
+        button.dataset.mode = 'on';
+        button.disabled = false;
+        button.querySelector('span').textContent = MSG.offBtn;
+        button.classList.add('btn-primary');
+        button.classList.remove('btn-outline-secondary');
+        button.addEventListener('click', function () {
+            if (window.RMSNativePush) window.RMSNativePush.register();
+        });
+        return;
     }
 
     if (!('serviceWorker' in navigator) || !('PushManager' in window) || !VAPID) {

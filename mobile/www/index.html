@@ -1,0 +1,32 @@
+<!doctype html>
+<html lang="en">
+<head>
+<meta charset="utf-8">
+<meta name="viewport" content="width=device-width,initial-scale=1">
+<meta name="theme-color" content="#003820">
+<title>RMS</title>
+<style>
+  html,body{height:100%;margin:0;background:#003820;color:#fff;font-family:system-ui,Segoe UI,Roboto,sans-serif}
+  body{display:flex;align-items:center;justify-content:center;text-align:center;padding:24px;box-sizing:border-box}
+  .box{max-width:320px}
+  h1{font-size:20px;margin:0 0 8px}
+  p{font-size:14px;line-height:1.5;opacity:.8;margin:0 0 20px}
+  a{display:inline-block;padding:12px 20px;border-radius:10px;background:#007c47;color:#fff;text-decoration:none;font-weight:600}
+  code{font-size:12px;opacity:.7;word-break:break-all}
+</style>
+</head>
+<body>
+  <div class="box">
+    <h1>Connecting to RMS…</h1>
+    <p id="msg">If this screen stays visible, the server could not be reached.</p>
+    <a id="retry" href="https://hrms.mfinnovation.xyz/">Open RMS</a>
+    <p style="margin-top:16px"><code id="url"></code></p>
+  </div>
+  <script>
+    fetch('https://hrms.mfinnovation.xyz/', { mode: 'no-cors', cache: 'no-store' })
+      .then(function () { location.replace('https://hrms.mfinnovation.xyz/'); })
+      .catch(function () { document.getElementById('msg').textContent = 'You are offline. Check your connection and tap Open RMS.'; });
+    document.getElementById('url').textContent = 'hrms.mfinnovation.xyz';
+  </script>
+</body>
+</html>

@@ -256,7 +256,13 @@ class Reminder {
     /** Recipient string for a channel, or null when the channel cannot reach this tenant. */
     public function recipientFor(array $inv, string $channel): ?string {
         if ($channel === 'push') {
+            // A tenant may have browser (Web Push) subscriptions and/or the
+            // Android app (FCM) registered; either one is a reachable device.
             $n = (new PushSubscription())->countForTenant((int)$inv['tenant_id']);
+            // App devices are counted even before Firebase is configured so the
+            // admin sees "registered but not configured" instead of silence;
+            // sendPush() only actually delivers when Fcm::isConfigured().
+            $n += (new PushDevice())->countForTenant((int)$inv['tenant_id']);
             return $n > 0 ? $n . ' device(s)' : null;
         }
         if ($channel === 'email') {
@@ -374,7 +380,39 @@ class Reminder {
             }
         }
 
-        return [$okCount > 0, $okCount > 0 ? null : $lastError, $okCount . '/' . count($subs) . ' device(s)'];
+        // Android app (FCM) devices: same payload, delivered by Firebase.
+        $fcmTotal = 0;
+        $fcmOk = 0;
+        $fcmError = null;
+        if (Fcm::isConfigured()) {
+            $devices = (new PushDevice())->forTenant((int)$inv['tenant_id']);
+            $fcmTotal = count($devices);
+            if ($fcmTotal > 0) {
+                $fcm = new Fcm();
+                $data = ['url' => (string)($msg['url'] ?? ''), 'tag' => 'rms-invoice-' . (int)$inv['id']];
+                foreach ($devices as $device) {
+                    $r = $fcm->send($device, ['title' => $msg['push_title'], 'body' => $msg['push_body']], $data);
+                    if ($r['success']) {
+                        $fcmOk++;
+                        (new PushDevice())->markResult((int)$device['id'], 'sent');
+                        continue;
+                    }
+                    $fcmError = $r['error'] ?? 'fcm failed';
+                    if ($r['gone']) {
+                        (new PushDevice())->removeByToken((string)$device['token']);
+                    } else {
+                        (new PushDevice())->markResult((int)$device['id'], (string)$fcmError);
+                    }
+                }
+            }
+        }
+
+        $total = count($subs) + $fcmTotal;
+        $okTotal = $okCount + $fcmOk;
+        if ($okTotal === 0) {
+            $lastError = $lastError ?: $fcmError;
+        }
+        return [$okTotal > 0, $okTotal > 0 ? null : $lastError, $okTotal . '/' . $total . ' device(s)'];
     }
 
     /* ------------------------------------------------------------

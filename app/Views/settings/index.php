@@ -106,6 +106,22 @@ $langLabels = [
                     </button>
                 </div>
                 <div class="form-text mt-2" id="pushState"></div>
+
+                <hr class="my-4">
+
+                <!-- Android app notifications (Firebase Cloud Messaging) -->
+                <h6 class="fw-semibold mb-2"><i class="bi bi-android2 mr-1"></i><?php echo t('fcm_settings'); ?></h6>
+                <p class="text-muted small mb-2"><?php echo t('fcm_hint'); ?></p>
+                <div class="mb-2">
+                    <textarea class="form-control form-control-sm font-monospace" id="fcmServiceAccount" rows="4"
+                              placeholder="<?php echo e(t('fcm_placeholder')); ?>" autocomplete="off" spellcheck="false"></textarea>
+                </div>
+                <div class="flex flex-wrap gap-2 items-center">
+                    <button type="button" class="btn btn-outline-primary btn-sm" id="saveFcm">
+                        <i class="bi bi-check-lg mr-1"></i><?php echo t('fcm_save'); ?>
+                    </button>
+                    <span class="form-text" id="fcmState"></span>
+                </div>
             </div>
         </div>
     </div>
@@ -150,6 +166,12 @@ document.getElementById('settingsForm').addEventListener('submit', function (e) 
             ? (scheduleBox.dataset.label || '%s').replace('%s', d.schedule)
             : '';
         pushState.innerHTML = (d.has_keys ? '&#10003; ' : '&#9888; ') + (d.last_run ? 'last run: ' + d.last_run : '');
+        var fcmState = document.getElementById('fcmState');
+        if (fcmState) {
+            fcmState.textContent = (d.has_fcm ? '\u2713 ' + <?php echo json_encode(t('fcm_configured')); ?>
+                : '\u26a0 ' + <?php echo json_encode(t('fcm_not_configured')); ?>)
+                + ' \u00b7 ' + <?php echo json_encode(t('fcm_devices')); ?> + ': ' + (d.fcm_devices || 0);
+        }
     }
 
     fetch(endpoint, { credentials: 'same-origin' })
@@ -192,6 +214,19 @@ document.getElementById('settingsForm').addEventListener('submit', function (e) 
             showToast(res.message, res.success ? 'success' : 'danger');
         });
     });
+
+    var saveFcm = document.getElementById('saveFcm');
+    if (saveFcm) {
+        saveFcm.addEventListener('click', function () {
+            post({ action: 'save_fcm', fcm_service_account: document.getElementById('fcmServiceAccount').value }, function (res) {
+                showToast(res.message || 'Error', res.success ? 'success' : 'danger');
+                if (res.success) {
+                    document.getElementById('fcmServiceAccount').value = '';
+                    fill(res.data);
+                }
+            });
+        });
+    }
 })();
 </script>
 

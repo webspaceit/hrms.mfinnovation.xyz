@@ -103,6 +103,8 @@ $skipDirs = [
     'uploads',
     // Dev logs.
     'logs',
+    // Android app (Capacitor) project: native tooling, not part of the PHP site.
+    'mobile',
 ];
 $skipFiles = [
     '.gitignore', '.gitattributes',

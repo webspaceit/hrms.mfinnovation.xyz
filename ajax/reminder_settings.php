@@ -41,7 +41,9 @@ if ($_SERVER['REQUEST_METHOD'] === 'POST') {
     }
 
     if ($action === 'test_push') {
-        if (trim((string)getSetting('push_vapid_private', '')) === '') {
+        $hasWebPush = trim((string)getSetting('push_vapid_private', '')) !== '';
+        $hasFcm = Fcm::isConfigured();
+        if (!$hasWebPush && !$hasFcm) {
             jsonResponse(['success' => false, 'message' => t('push_not_configured')]);
         }
         $payload = json_encode([
@@ -49,18 +51,66 @@ if ($_SERVER['REQUEST_METHOD'] === 'POST') {
             'body'  => t('reminder_test_body'),
             'url'   => BASE_URL . 'dashboard',
         ], JSON_UNESCAPED_UNICODE | JSON_UNESCAPED_SLASHES);
-        $result = (new WebPush())->sendToAllSubscriptions($payload);
+        $result = $hasWebPush
+            ? (new WebPush())->sendToAllSubscriptions($payload)
+            : ['sent' => 0, 'failed' => 0, 'pruned' => 0, 'total' => 0];
+
+        // Android app (FCM) devices: every registered phone gets the same test.
+        $fcmTotal = $fcmSent = $fcmFailed = $fcmRemoved = 0;
+        $fcmError = null;
+        if ($hasFcm) {
+            $devices = Database::getInstance()->fetchAll("SELECT * FROM push_devices ORDER BY id DESC");
+            $fcmTotal = count($devices);
+            $fcm = new Fcm();
+            $model = new PushDevice();
+            $data = ['url' => BASE_URL . 'tenant-dashboard', 'tag' => 'rms-test'];
+            foreach ($devices as $device) {
+                $r = $fcm->send($device, [
+                    'title' => t('reminder_test_title'),
+                    'body'  => t('reminder_test_body'),
+                ], $data);
+                if ($r['success']) {
+                    $fcmSent++;
+                    $model->markResult((int)$device['id'], 'sent');
+                } else {
+                    $fcmFailed++;
+                    $fcmError = $r['error'];
+                    if ($r['gone']) {
+                        $fcmRemoved++;
+                        $model->removeByToken((string)$device['token']);
+                    } else {
+                        $model->markResult((int)$device['id'], (string)$fcmError);
+                    }
+                }
+            }
+        }
+
+        $sent = $result['sent'] + $fcmSent;
+        $failed = $result['failed'] + $fcmFailed;
+        $removed = $result['pruned'] + $fcmRemoved;
+        $total = $result['total'] + $fcmTotal;
+
         jsonResponse([
             'success' => true,
-            'message' => sprintf(
-                t('push_test_result'),
-                $result['sent'],
-                $result['failed'],
-                $result['pruned'],
-                $result['total']
-            ),
-            'data' => $result,
+            'message' => sprintf(t('push_test_result'), $sent, $failed, $removed, $total),
+            'data' => [
+                'sent' => $sent, 'failed' => $failed, 'pruned' => $removed, 'total' => $total,
+                'fcm' => ['sent' => $fcmSent, 'failed' => $fcmFailed, 'removed' => $fcmRemoved, 'total' => $fcmTotal, 'error' => $fcmError],
+            ],
         ]);
+    }
+
+    if ($action === 'save_fcm') {
+        $json = trim((string)($_POST['fcm_service_account'] ?? ''));
+        if ($json === '') {
+            setSetting('fcm_service_account', '');
+            jsonResponse(['success' => true, 'message' => t('fcm_saved'), 'data' => reminderSettingsPayload()]);
+        }
+        [$ok, $err] = Fcm::saveServiceAccount($json);
+        if (!$ok) {
+            jsonResponse(['success' => false, 'message' => $err]);
+        }
+        jsonResponse(['success' => true, 'message' => t('fcm_saved'), 'data' => reminderSettingsPayload()]);
     }
 
     // ---- save ----
@@ -115,6 +165,8 @@ function reminderSettingsPayload(): array {
         'reminder_cron_token'   => $stored('reminder_cron_token', ''),
         'push_subject'          => $stored('push_subject', ''),
         'has_keys'              => $stored('push_vapid_private', '') !== '',
+        'has_fcm'               => Fcm::isConfigured(),
+        'fcm_devices'           => (int)Database::getInstance()->fetchColumn("SELECT COUNT(*) FROM push_devices"),
         'schedule'              => implode(' · ', $labels),
         'last_run'              => $stored('reminder_last_run', ''),
     ];

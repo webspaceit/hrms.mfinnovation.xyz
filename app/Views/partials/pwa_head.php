@@ -23,4 +23,8 @@
          inlines pwa.js and drops the <script src> tag, so the file cannot
          work out its own location. Keep this line BEFORE pwa.js. -->
     <script>window.RMS_PWA_BASE = <?php echo json_encode(BASE_URL); ?>;</script>
+<?php if (class_exists('Auth') && \Auth::checkTenant()): ?>
+    <meta name="rms-tenant-session" content="1">
+<?php endif; ?>
     <script src="<?php echo asset('assets/js/pwa.js'); ?>" defer></script>
+    <script src="<?php echo asset('assets/js/native_push.js'); ?>" defer></script>

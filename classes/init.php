@@ -113,6 +113,8 @@ require_once __DIR__ . '/SmsSender.php';
 require_once __DIR__ . '/WhatsAppSender.php';
 require_once __DIR__ . '/WebPush.php';
 require_once __DIR__ . '/PushSubscription.php';
+require_once __DIR__ . '/PushDevice.php';
+require_once __DIR__ . '/Fcm.php';
 require_once __DIR__ . '/Reminder.php';
 
 // Start session

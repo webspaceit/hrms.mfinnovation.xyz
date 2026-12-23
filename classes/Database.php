@@ -15,7 +15,7 @@ class Database {
     public static $tables = [
         'users', 'buildings', 'flats', 'tenants', 'leases', 'payments',
         'expenses', 'settings', 'translation_cache', 'invoices', 'invoice_sends',
-        'invoice_reminders', 'push_subscriptions',
+        'invoice_reminders', 'push_subscriptions', 'push_devices',
         'lease_settlements', 'lease_settlement_allocations',
         'lease_settlements', 'lease_settlement_allocations',
     ];
@@ -73,6 +73,36 @@ class Database {
         $stmt = $this->connection->prepare(self::prefix($sql));
         $stmt->execute($params);
         return $stmt;
+    }
+
+    /**
+     * Create the Android push-device table on first use, so an existing
+     * install does not have to run db_push_devices_upgrade.sql by hand.
+     */
+    public function ensurePushDevicesTable() {
+        static $done = false;
+        if ($done) return;
+        $done = true;
+        try {
+            $this->execute(
+                "CREATE TABLE IF NOT EXISTS `push_devices` (
+                  `id` INT(11) NOT NULL AUTO_INCREMENT,
+                  `tenant_id` INT(11) NOT NULL,
+                  `token` VARCHAR(512) NOT NULL,
+                  `platform` VARCHAR(20) NOT NULL DEFAULT 'android',
+                  `device_name` VARCHAR(120) DEFAULT NULL,
+                  `last_success_at` DATETIME DEFAULT NULL,
+                  `last_error` VARCHAR(255) DEFAULT NULL,
+                  `created_at` TIMESTAMP NOT NULL DEFAULT CURRENT_TIMESTAMP,
+                  PRIMARY KEY (`id`),
+                  UNIQUE KEY `uq_push_device_token` (`token`(191)),
+                  KEY `idx_push_device_tenant` (`tenant_id`),
+                  CONSTRAINT `fk_push_device_tenant` FOREIGN KEY (`tenant_id`) REFERENCES `tenants` (`id`) ON DELETE CASCADE
+                ) ENGINE=InnoDB DEFAULT CHARSET=utf8mb4 COLLATE=utf8mb4_unicode_ci"
+            );
+        } catch (Throwable $e) {
+            // Never break the page for a push-table problem; callers handle empty results.
+        }
     }
 
     public function fetchAll($sql, $params = []) {
