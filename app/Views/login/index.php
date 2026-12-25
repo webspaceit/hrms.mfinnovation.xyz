@@ -51,6 +51,12 @@ $langSuffix = '?lang=' . $currentLang;
                 <a href="javascript:void(0)" onclick="setLanguage('en')" class="btn btn-sm <?php echo $currentLang === 'en' ? 'btn-success' : 'btn-outline-secondary'; ?>"><?php echo t('english'); ?></a>
                 <a href="javascript:void(0)" onclick="setLanguage('bn')" class="btn btn-sm <?php echo $currentLang === 'bn' ? 'btn-success' : 'btn-outline-secondary'; ?>"><?php echo t('bengali'); ?></a>
             </div>
+
+            <div class="text-center mt-3">
+                <a href="<?php echo url('tenant-login') . $langSuffix; ?>" class="small text-muted">
+                    <i class="bi bi-house-door mr-1"></i><?php echo t('tenant_login'); ?>
+                </a>
+            </div>
         </div>
     </div>
 </div>

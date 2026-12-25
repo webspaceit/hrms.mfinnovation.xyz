@@ -175,7 +175,7 @@ class ReceiptController extends Controller {
             $scLabelMonths = [(int)$receipt['month'] == 1 ? 12 : (int)$receipt['month'] - 1];
             $scLabelYear   = (int)$receipt['month'] == 1 ? (int)$receipt['year'] - 1 : (int)$receipt['year'];
         }
-        $scLabelBn = 'সার্ভিস চার্জ রসিদ (' . monthListLabel($scLabelMonths, $scLabelYear, 'bn') . ')';
+        $scLabelBn = 'সার্ভিস চার্জ রশিদ (' . monthListLabel($scLabelMonths, $scLabelYear, 'bn') . ')';
         $scLabelEn = 'Service Charge Receipt (' . monthListLabel($scLabelMonths, $scLabelYear, 'en') . ')';
 
         // Note line: the months/year actually picked in the payment form. The

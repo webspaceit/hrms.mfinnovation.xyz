@@ -7,8 +7,8 @@ android {
         applicationId "xyz.mfinnovation.rms"
         minSdkVersion rootProject.ext.minSdkVersion
         targetSdkVersion rootProject.ext.targetSdkVersion
-        versionCode 1
-        versionName "1.0"
+        versionCode 2
+        versionName "1.1"
         testInstrumentationRunner "androidx.test.runner.AndroidJUnitRunner"
         aaptOptions {
              // Files and dirs to omit from the packaged assets dir, modified to accommodate modern web apps.
@@ -16,8 +16,24 @@ android {
             ignoreAssetsPattern '!.svn:!.git:!.ds_store:!*.scc:.*:!CVS:!thumbs.db:!picasa.ini:!*~'
         }
     }
+    signingConfigs {
+        release {
+            // Keystore lives in android/keystore/ and the password in
+            // android/keystore/keystore.pass. Both are gitignored - back them up:
+            // losing them means the installed app can never be updated in place.
+            def ksDir = rootProject.file('keystore')
+            def passFile = new File(ksDir, 'keystore.pass')
+            if (passFile.exists()) {
+                storeFile file(new File(ksDir, 'rms-release.jks'))
+                storePassword passFile.text.trim()
+                keyAlias 'rms'
+                keyPassword passFile.text.trim()
+            }
+        }
+    }
     buildTypes {
         release {
+            signingConfig signingConfigs.release
             minifyEnabled false
             proguardFiles getDefaultProguardFile('proguard-android.txt'), 'proguard-rules.pro'
         }

@@ -4,6 +4,10 @@ android/build/
 android/app/build/
 android/local.properties
 android/app/google-services.json
+android/keystore/
+*.jks
+*.keystore
+keystore.pass
 *.apk
 *.aab
 

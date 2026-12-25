@@ -620,7 +620,7 @@
     <div class="sc-viewer-overlay no-print" id="scViewerOverlay" onclick="if(event.target===this)closeScDoc()" style="display: none;">
         <div class="sc-viewer-box">
             <div class="sc-viewer-head">
-                <span class="sc-viewer-title"><i class="bi bi-paperclip mr-1"></i><?php echo $currentLang === 'bn' ? 'সার্ভিস চার্জ রসিদ' : 'Service Charge Receipt'; ?></span>
+                <span class="sc-viewer-title"><i class="bi bi-paperclip mr-1"></i><?php echo $currentLang === 'bn' ? 'সার্ভিস চার্জ রশিদ' : 'Service Charge Receipt'; ?></span>
                 <button type="button" class="sc-viewer-close" onclick="closeScDoc()" aria-label="Close">&times;</button>
             </div>
             <iframe id="scViewerFrame" class="sc-viewer-frame" src="" title="Service Charge Receipt"></iframe>

@@ -227,7 +227,7 @@ $leftOffset = max(0, ($designWidth - $designWidth * $scale) / 2);
             <span class="text-muted small"><?php echo $totalItems; ?> <?php echo t('receipts_to_print'); ?></span>
             <select class="form-select form-select-sm" style="max-width: 170px; width: 170px;"
                     onchange="location='<?php echo url('print-receipts'); ?>?ids=<?php echo e($idsQuery); ?>&per_page='+this.value+'&lang=<?php echo rawurlencode($currentLang); ?><?php echo $copySuffix; ?>'">
-                <option value="all" <?php echo $perPage === 'all' ? 'selected' : ''; ?>><?php echo $isBn ? 'সব রসিদ এক পাতায়' : 'All on one page'; ?></option>
+                <option value="all" <?php echo $perPage === 'all' ? 'selected' : ''; ?>><?php echo $isBn ? 'সব রশিদ এক পাতায়' : 'All on one page'; ?></option>
                 <option value="2" <?php echo $perPage === '2' ? 'selected' : ''; ?>><?php echo $isBn ? 'প্রতি পাতায় ২টি' : '2 per page'; ?></option>
                 <option value="3" <?php echo $perPage === '3' ? 'selected' : ''; ?>><?php echo $isBn ? 'প্রতি পাতায় ৩টি' : '3 per page'; ?></option>
                 <option value="4" <?php echo $perPage === '4' ? 'selected' : ''; ?>><?php echo $isBn ? 'প্রতি পাতায় ৪টি' : '4 per page'; ?></option>
