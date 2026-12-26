@@ -2193,3 +2193,31 @@ body.modal-open {
     max-height: 460px;
     overflow-y: auto;
 }
+
+/* Live indicator on the Active Users card */
+.presence-live {
+    display: inline-flex;
+    align-items: center;
+    gap: 5px;
+    margin-left: 8px;
+    font-size: 0.68rem;
+    font-weight: 700;
+    letter-spacing: 0.04em;
+    text-transform: uppercase;
+    color: #047857;
+    vertical-align: middle;
+}
+
+.presence-live-dot {
+    display: inline-block;
+    width: 7px;
+    height: 7px;
+    border-radius: 50%;
+    background: #10b981;
+    animation: presencePulse 1.6s ease-in-out infinite;
+}
+
+@keyframes presencePulse {
+    0%, 100% { box-shadow: 0 0 0 0 rgba(16, 185, 129, 0.55); }
+    50% { box-shadow: 0 0 0 5px rgba(16, 185, 129, 0); }
+}

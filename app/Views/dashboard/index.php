@@ -118,7 +118,9 @@ require dirname(__DIR__) . '/partials/header.php';
 <!-- Active Users: who is signed in / using the app right now -->
 <div class="card fade-in mb-4" id="presenceCard" data-presence-widget="1">
     <div class="card-header flex items-center justify-between">
-        <span><i class="bi bi-broadcast mr-1"></i> <?php echo t('presence_title', 'Active Users'); ?></span>
+        <span><i class="bi bi-broadcast mr-1"></i> <?php echo t('presence_title', 'Active Users'); ?>
+            <span class="presence-live" title="<?php echo e(t('presence_live_hint', 'Updates automatically every few seconds')); ?>"><span class="presence-live-dot"></span><?php echo t('presence_live', 'Live'); ?></span>
+        </span>
         <span class="presence-summary">
             <span class="badge bg-success-subtle text-success-emphasis">
                 <span class="presence-dot presence-dot-online"></span>

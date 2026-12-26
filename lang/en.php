@@ -576,4 +576,7 @@ return [
     'presence_empty'      => 'No user activity recorded yet.',
     // Active users (presence) - tenant row label
     'presence_tenant'     => 'Tenant',
+    // Active users (presence) - live indicator
+    'presence_live'       => 'Live',
+    'presence_live_hint'  => 'Updates automatically every few seconds',
 ];

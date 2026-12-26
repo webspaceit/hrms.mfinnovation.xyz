@@ -577,4 +577,7 @@ return [
     'presence_empty'      => 'এখনো কোনো ব্যবহারকারীর কার্যকলাপ নেই।',
     // Active users (presence) - tenant row label
     'presence_tenant'     => 'ভাড়াটিয়া',
+    // Active users (presence) - live indicator
+    'presence_live'       => 'লাইভ',
+    'presence_live_hint'  => 'কয়েক সেকেন্ড পরপর স্বয়ংক্রিয়ভাবে হালনাগাদ হয়',
 ];
