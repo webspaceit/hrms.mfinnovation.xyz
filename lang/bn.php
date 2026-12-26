@@ -575,4 +575,6 @@ return [
     'presence_app'        => 'অ্যান্ড্রয়েড অ্যাপ',
     'presence_web'        => 'ওয়েব ব্রাউজার',
     'presence_empty'      => 'এখনো কোনো ব্যবহারকারীর কার্যকলাপ নেই।',
+    // Active users (presence) - tenant row label
+    'presence_tenant'     => 'ভাড়াটিয়া',
 ];

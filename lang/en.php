@@ -574,4 +574,6 @@ return [
     'presence_app'        => 'Android app',
     'presence_web'        => 'Web browser',
     'presence_empty'      => 'No user activity recorded yet.',
+    // Active users (presence) - tenant row label
+    'presence_tenant'     => 'Tenant',
 ];

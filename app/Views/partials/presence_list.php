@@ -22,8 +22,11 @@ $presenceRows = $presenceRows ?? [];
                     <?php endif; ?>
                     <span class="badge bg-secondary-subtle text-secondary-emphasis"><?php echo e($row['role']); ?></span>
                 </div>
-                <?php if ($row['page'] !== '' || $row['client'] !== ''): ?>
+                <?php if ($row['page'] !== '' || $row['client'] !== '' || !empty($row['unit'])): ?>
                 <div class="presence-sub">
+                    <?php if (!empty($row['unit'])): ?>
+                        <span><i class="bi bi-door-open"></i> <?php echo e($row['unit']); ?></span>
+                    <?php endif; ?>
                     <?php if ($row['page'] !== ''): ?>
                         <span><i class="bi bi-window"></i> <?php echo e($row['page']); ?></span>
                     <?php endif; ?>

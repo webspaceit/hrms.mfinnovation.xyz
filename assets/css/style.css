@@ -2187,3 +2187,9 @@ body.modal-open {
     padding: 8px 16px;
     border-top: 1px solid #eef2f0;
 }
+
+/* Long presence lists (many portal tenants) scroll inside the card. */
+#presenceList {
+    max-height: 460px;
+    overflow-y: auto;
+}

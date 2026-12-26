@@ -25,12 +25,6 @@ class Presence {
     /** Seconds since the last sign of life that still counts as "away". */
     const AWAY_WINDOW = 900; // 15 minutes
 
-    /** Portal tenants seen within this window are listed on the dashboard. */
-    const TENANT_RECENT = 86400; // 24 hours
-
-    /** Maximum portal tenant rows shown (staff accounts are always all listed). */
-    const TENANT_LIMIT = 25;
-
     /**
      * Create the presence table on first use so an existing install does not
      * need to run db_presence_upgrade.sql by hand.
@@ -248,36 +242,38 @@ class Presence {
                 ]);
             }
 
-            // Portal tenants - only those online/away or seen in the last day,
-            // so a long tenant list does not bury the live statuses.
-            $tenantIds = [];
-            foreach ($records as $key => $rec) {
-                if (($rec['actor_type'] ?? '') !== 'tenant') continue;
-                $status = self::statusOf($rec, $now);
-                $seen = strtotime((string)($rec['last_seen_at'] ?? '')) ?: 0;
-                if ($status === 'offline' && ($now - $seen) > self::TENANT_RECENT) continue;
-                $tenantIds[] = (int)$rec['actor_id'];
-            }
-            if ($tenantIds) {
-                $tenantIds = array_values(array_unique($tenantIds));
-                $placeholders = implode(',', array_fill(0, count($tenantIds), '?'));
-                $tenants = $db->fetchAll(
-                    "SELECT id, name FROM tenants WHERE id IN ($placeholders)",
-                    $tenantIds
-                );
-                foreach ($tenants as $tn) {
-                    $key = 'tenant:' . (int)$tn['id'];
-                    $rec = $records[$key] ?? null;
-                    $rows[] = self::makeRow([
-                        'type'   => 'tenant',
-                        'id'     => (int)$tn['id'],
-                        'name'   => localizeName($tn['name'] ?? ''),
-                        'role'   => t('tenant', 'Tenant'),
-                        'record' => $rec,
-                        'now'    => $now,
-                        'self'   => $self,
-                    ]);
-                }
+            // Portal tenants - every tenant with a working portal login is
+            // listed, so the dashboard answers "which tenant is using the app
+            // or logged in" even before they have a presence row. Tenants
+            // without portal access cannot sign in, so they are left out.
+            $tenants = $db->fetchAll(
+                "SELECT t.id, t.name, t.portal_last_login,
+                        TIMESTAMPDIFF(SECOND, t.portal_last_login, NOW()) AS last_login_age,
+                        (SELECT f.flat_no FROM leases l
+                           JOIN flats f ON f.id = l.flat_id
+                          WHERE l.tenant_id = t.id AND l.status = 'active'
+                          ORDER BY l.id DESC LIMIT 1) AS flat_no
+                   FROM tenants t
+                  WHERE t.portal_password IS NOT NULL AND t.portal_password <> ''
+                    AND t.portal_enabled = 1
+                  ORDER BY t.name"
+            );
+            foreach ($tenants as $tn) {
+                $key = 'tenant:' . (int)$tn['id'];
+                $rec = $records[$key] ?? null;
+                $unit = trim((string)($tn['flat_no'] ?? ''));
+                if ($unit !== '') $unit = bnFlatCode($unit);
+                $rows[] = self::makeRow([
+                    'type'           => 'tenant',
+                    'id'             => (int)$tn['id'],
+                    'name'           => localizeName($tn['name'] ?? ''),
+                    'role'           => t('presence_tenant', 'Tenant'),
+                    'unit'           => $unit,
+                    'record'         => $rec,
+                    'last_login_age' => $tn['last_login_age'] !== null ? (int)$tn['last_login_age'] : null,
+                    'now'            => $now,
+                    'self'           => $self,
+                ]);
             }
 
             // Sort: online first, then away, then offline; newest activity first.
@@ -290,19 +286,6 @@ class Presence {
                 }
                 return strcmp($a['name'], $b['name']);
             });
-
-            // Keep the tenant section short: staff are always all listed, but
-            // only the most recent TENANT_LIMIT tenant rows are shown.
-            $kept = [];
-            $tenantCount = 0;
-            foreach ($rows as $row) {
-                if ($row['type'] === 'tenant') {
-                    if ($tenantCount >= self::TENANT_LIMIT) continue;
-                    $tenantCount++;
-                }
-                $kept[] = $row;
-            }
-            $rows = $kept;
 
             foreach ($rows as $row) {
                 if ($row['status'] === 'online') $out['online']++;
@@ -318,14 +301,24 @@ class Presence {
 
     private static function makeRow(array $d) {
         $rec = $d['record'] ?? null;
+        $now = $d['now'] ?? time();
         $seenTs = $rec ? (strtotime((string)($rec['last_seen_at'] ?? '')) ?: 0) : 0;
-        $status = self::statusOf($rec, $d['now'] ?? null);
+        $status = self::statusOf($rec, $now);
         $pageKey = $rec ? (string)($rec['current_page'] ?? '') : '';
         $pageLabel = $pageKey !== '' ? self::pageLabel($pageKey) : '';
         $clientKey = $rec ? (($rec['client'] ?? 'web') === 'app' ? 'app' : 'web') : '';
         $self = $d['self'] ?? null;
         $name = trim((string)($d['name'] ?? ''));
         if ($name === '') $name = '#' . (int)$d['id'];
+
+        // No presence row yet (e.g. the tenant last signed in before presence
+        // tracking existed): fall back to the portal's own last-login stamp.
+        $lastSeenTs = $seenTs;
+        $lastSeenText = $rec ? self::ago($seenTs) : t('presence_never', 'Never');
+        if (!$rec && isset($d['last_login_age']) && $d['last_login_age'] !== null && (int)$d['last_login_age'] >= 0) {
+            $lastSeenTs = $now - (int)$d['last_login_age'];
+            $lastSeenText = self::ago($lastSeenTs);
+        }
 
         return [
             'key'           => $d['type'] . ':' . (int)$d['id'],
@@ -334,14 +327,15 @@ class Presence {
             'name'          => $name,
             'initials'      => self::initials($name),
             'role'          => (string)$d['role'],
+            'unit'          => (string)($d['unit'] ?? ''),
             'status'        => $status,
             'status_label'  => t('presence_' . $status, ucfirst($status)),
             'page'          => $pageLabel,
             'client_key'    => $status === 'offline' ? '' : $clientKey,
             'client'        => $status === 'offline' || $clientKey === '' ? ''
                                 : ($clientKey === 'app' ? t('presence_app', 'Android app') : t('presence_web', 'Web browser')),
-            'last_seen_ts'  => $seenTs,
-            'last_seen'     => $rec ? self::ago($seenTs) : t('presence_never', 'Never'),
+            'last_seen_ts'  => $lastSeenTs,
+            'last_seen'     => $lastSeenText,
             'is_self'       => $self && $self['type'] === $d['type'] && (int)$self['id'] === (int)$d['id'],
         ];
     }
