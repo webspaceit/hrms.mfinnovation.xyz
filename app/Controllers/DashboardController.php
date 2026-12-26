@@ -77,6 +77,7 @@ class DashboardController extends Controller {
         $isAdmin = \Auth::role() === 'admin';
         $assignTenants = [];
         $assignUsers = [];
+        $presence = ['rows' => [], 'online' => 0, 'away' => 0, 'offline' => 0];
         if ($isAdmin) {
             $assignTenants = $tenantModel->allWithLease();
             // Unassigned tenants (no owner) first - they are the ones that
@@ -85,6 +86,9 @@ class DashboardController extends Controller {
                 return ((int)($a['created_by'] ?? 0) ? 1 : 0) <=> ((int)($b['created_by'] ?? 0) ? 1 : 0);
             });
             $assignUsers = (new \User())->allUsers('full_name ASC');
+
+            // Who is signed in / using the app right now (Active Users widget).
+            $presence = \Presence::snapshot();
         }
 
         $this->view('dashboard/index', [
@@ -111,6 +115,9 @@ class DashboardController extends Controller {
             'isAdmin'            => $isAdmin,
             'assignTenants'      => $assignTenants,
             'assignUsers'        => $assignUsers,
+            'presenceRows'       => $presence['rows'],
+            'presenceOnline'     => $presence['online'],
+            'presenceAway'       => $presence['away'],
         ]);
     }
 }

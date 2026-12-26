@@ -560,6 +560,19 @@ return [
     'receipts_to_print'       => 'টি রশিদ প্রিন্ট হবে',
     'no_receipts_selected'    => 'আগে অন্তত একটি রশিদ নির্বাচন করুন',
     'receipt_search_placeholder' => 'ভাড়াটিয়া, ভবন, ফ্ল্যাট বা রশিদ নম্বর খুঁজুন',
+    // Active users (presence)
+    'presence_title'      => 'সক্রিয় ব্যবহারকারী',
+    'presence_hint'       => 'এখন যাঁরা লগইন করে আছেন এবং অ্যাপ ব্যবহার করছেন। স্বয়ংক্রিয়ভাবে হালনাগাদ হয়।',
+    'presence_online'     => 'অনলাইন',
+    'presence_away'       => 'দূরে',
+    'presence_offline'    => 'অফলাইন',
+    'presence_just_now'   => 'এইমাত্র',
+    'presence_never'      => 'কখনো নয়',
+    'presence_min_ago'    => 'মিনিট আগে',
+    'presence_hr_ago'     => 'ঘণ্টা আগে',
+    'presence_days_ago'   => 'দিন আগে',
+    'presence_you'        => 'আপনি',
+    'presence_app'        => 'অ্যান্ড্রয়েড অ্যাপ',
+    'presence_web'        => 'ওয়েব ব্রাউজার',
+    'presence_empty'      => 'এখনো কোনো ব্যবহারকারীর কার্যকলাপ নেই।',
 ];
-
-

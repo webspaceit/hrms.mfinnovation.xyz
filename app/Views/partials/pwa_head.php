@@ -25,6 +25,9 @@
     <script>window.RMS_PWA_BASE = <?php echo json_encode(BASE_URL); ?>;</script>
 <?php if (class_exists('Auth') && \Auth::checkTenant()): ?>
     <meta name="rms-tenant-session" content="1">
+    <?php $rmsRemember = \Auth::tenantRememberToken(); if ($rmsRemember !== ''): ?>
+    <meta name="rms-tenant-remember" content="<?php echo e($rmsRemember); ?>">
+    <?php endif; ?>
 <?php endif; ?>
     <script src="<?php echo asset('assets/js/pwa.js'); ?>" defer></script>
     <script src="<?php echo asset('assets/js/native_push.js'); ?>" defer></script>

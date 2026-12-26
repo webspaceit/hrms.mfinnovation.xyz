@@ -559,6 +559,19 @@ return [
     'receipts_to_print'       => 'receipt(s) to print',
     'no_receipts_selected'    => 'Select at least one receipt first',
     'receipt_search_placeholder' => 'Search tenant, building, flat or receipt no',
+    // Active users (presence)
+    'presence_title'      => 'Active Users',
+    'presence_hint'       => 'Signed-in accounts and portal tenants using the app right now. Updates automatically.',
+    'presence_online'     => 'Online',
+    'presence_away'       => 'Away',
+    'presence_offline'    => 'Offline',
+    'presence_just_now'   => 'Just now',
+    'presence_never'      => 'Never',
+    'presence_min_ago'    => 'min ago',
+    'presence_hr_ago'     => 'hr ago',
+    'presence_days_ago'   => 'days ago',
+    'presence_you'        => 'You',
+    'presence_app'        => 'Android app',
+    'presence_web'        => 'Web browser',
+    'presence_empty'      => 'No user activity recorded yet.',
 ];
-
-

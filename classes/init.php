@@ -50,6 +50,21 @@ if (!defined('SESSION_LIFETIME')) {
     define('SESSION_LIFETIME', 60 * 60 * 24 * 30);
 }
 
+// How long the tenant portal "remember me" token stays valid (seconds).
+// This is the safety net for the login: the Android WebView can lose its
+// cookies (app update, data clear, process kill) even though the session
+// cookie has a 30-day lifetime. A long-lived token in the app's own storage
+// (localStorage, plus a cookie for browsers) silently re-opens the tenant's
+// session until they tap Logout.
+if (!defined('TENANT_REMEMBER_LIFETIME')) {
+    define('TENANT_REMEMBER_LIFETIME', 60 * 60 * 24 * 180);
+}
+
+// Name of the "remember me" cookie (non-session, HttpOnly).
+if (!defined('TENANT_REMEMBER_COOKIE')) {
+    define('TENANT_REMEMBER_COOKIE', 'rms_tenant_remember');
+}
+
 // Application settings
 if (!defined('SITE_NAME')) {
     define('SITE_NAME', 'Rent Management System');
@@ -108,6 +123,7 @@ require_once __DIR__ . '/Session.php';
 require_once __DIR__ . '/Lang.php';
 require_once __DIR__ . '/Helpers.php';
 require_once __DIR__ . '/Auth.php';
+require_once __DIR__ . '/Presence.php';
 require_once __DIR__ . '/BaseModel.php';
 require_once __DIR__ . '/User.php';
 require_once __DIR__ . '/Building.php';
@@ -124,11 +140,26 @@ require_once __DIR__ . '/WhatsAppSender.php';
 require_once __DIR__ . '/WebPush.php';
 require_once __DIR__ . '/PushSubscription.php';
 require_once __DIR__ . '/PushDevice.php';
+require_once __DIR__ . '/TenantRemember.php';
 require_once __DIR__ . '/Fcm.php';
 require_once __DIR__ . '/Reminder.php';
 
 // Start session
 Session::start();
+
+// Remembered tenant login: when the session cookie is gone (Android WebView
+// dropped it, the app was updated or restarted) but a valid "remember me"
+// token from an earlier login is present, quietly sign the tenant back in.
+// This runs before Lang::init() so the tenant language scope is correct.
+// Never on the logout route (or an explicit logout would be undone).
+$rmsSkipRestore = false;
+$rmsPathSource = (string)($_SERVER['REQUEST_URI'] ?? '');
+if (isset($_GET['url'])) $rmsPathSource .= '/' . (string)$_GET['url'];
+$rmsSkipRestore = (bool)preg_match('~(?:^|/)tenant-logout(?:/|$)~', $rmsPathSource);
+if (!$rmsSkipRestore) {
+    Auth::restoreTenantFromRemember();
+}
+unset($rmsPathSource, $rmsSkipRestore);
 
 // Initialize language
 Lang::init();
@@ -137,6 +168,18 @@ Lang::init();
 if (isset($_GET['lang'])) {
     Lang::override($_GET['lang']);
 }
+
+// Presence: mark the signed-in staff user / portal tenant as active on this
+// page. Only known page routes are recorded; AJAX and asset requests keep the
+// page that is already stored. Throttled inside Presence::touch().
+$rmsPresencePage = '';
+if (isset($_GET['r'])) {
+    $rmsPresencePage = (string)$_GET['r'];
+} elseif (!empty($_SERVER['PHP_SELF'])) {
+    $rmsPresencePage = basename((string)$_SERVER['PHP_SELF'], '.php');
+}
+Presence::touch($rmsPresencePage);
+unset($rmsPresencePage);
 
 // Auto-expire leases
 $leaseModel = new Lease();

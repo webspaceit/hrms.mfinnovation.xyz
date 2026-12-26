@@ -64,6 +64,10 @@ const BULK_LANGS = {
 };
 </script>
 <script src="<?php echo url('assets/js/bulk_select.js'); ?>"></script>
+<script>
+window.PRESENCE_PAGE = <?php echo json_encode(defined('CURRENT_ROUTE') ? CURRENT_ROUTE : ''); ?>;
+</script>
+<script src="<?php echo asset('assets/js/presence.js'); ?>" defer></script>
 <?php if (isset($extraJs)) echo $extraJs; ?>
 </body>
 </html>

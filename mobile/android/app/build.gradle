@@ -40,6 +40,18 @@ android {
     }
 }
 
+// Give the release APK a descriptive file name instead of the default
+// "app-release.apk", e.g. Rent-Manager-v1.1-release.apk.
+// (Android Studio / Gradle 8+ API: androidComponents.onVariants.)
+androidComponents {
+    onVariants(selector().withBuildType("release")) { variant ->
+        variant.outputs.each { output ->
+            def ver = android.defaultConfig.versionName ?: "1.0"
+            output.outputFileName.set("Rent-Manager-v${ver}-release.apk")
+        }
+    }
+}
+
 repositories {
     flatDir{
         dirs '../capacitor-cordova-android-plugins/src/main/libs', 'libs'

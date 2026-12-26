@@ -108,9 +108,15 @@ class Tenant extends BaseModel {
      * Store a new portal password (hashed with password_hash).
      */
     public function setPortalPassword($id, $plainPassword) {
-        return $this->update((int)$id, [
+        $ok = $this->update((int)$id, [
             'portal_password' => password_hash($plainPassword, PASSWORD_DEFAULT),
         ]);
+        // A password change (by the tenant or the office) ends remembered
+        // logins; the tenant signs in again with the new password.
+        if ($ok && class_exists('TenantRemember')) {
+            \TenantRemember::revokeAllForTenant((int)$id);
+        }
+        return $ok;
     }
 
     /**

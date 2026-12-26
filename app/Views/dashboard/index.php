@@ -114,6 +114,38 @@ require dirname(__DIR__) . '/partials/header.php';
     </div>
 </div>
 
+<?php if (!empty($isAdmin)): ?>
+<!-- Active Users: who is signed in / using the app right now -->
+<div class="card fade-in mb-4" id="presenceCard" data-presence-widget="1">
+    <div class="card-header flex items-center justify-between">
+        <span><i class="bi bi-broadcast mr-1"></i> <?php echo t('presence_title', 'Active Users'); ?></span>
+        <span class="presence-summary">
+            <span class="badge bg-success-subtle text-success-emphasis">
+                <span class="presence-dot presence-dot-online"></span>
+                <span id="presenceOnlineCount"><?php echo bnNumeral($presenceOnline ?? 0); ?></span>
+                <?php echo t('presence_online', 'Online'); ?>
+            </span>
+            <span class="badge bg-warning-subtle text-warning-emphasis">
+                <span class="presence-dot presence-dot-away"></span>
+                <span id="presenceAwayCount"><?php echo bnNumeral($presenceAway ?? 0); ?></span>
+                <?php echo t('presence_away', 'Away'); ?>
+            </span>
+        </span>
+    </div>
+    <div class="card-body p-0">
+        <div id="presenceList" class="presence-list">
+            <?php
+            $presenceRows = $presenceRows ?? [];
+            include dirname(__DIR__) . '/partials/presence_list.php';
+            ?>
+        </div>
+    </div>
+    <div class="presence-foot small text-muted">
+        <?php echo t('presence_hint', 'Signed-in accounts and portal tenants using the app right now. Updates automatically.'); ?>
+    </div>
+</div>
+<?php endif; ?>
+
 <!-- Recent Payments + Available Flats -->
 <div class="grid grid-cols-1 lg:grid-cols-12 gap-3">
     <div class="lg:col-span-7">

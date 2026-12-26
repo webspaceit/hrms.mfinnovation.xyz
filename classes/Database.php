@@ -16,7 +16,8 @@ class Database {
         'users', 'buildings', 'flats', 'tenants', 'leases', 'payments',
         'expenses', 'settings', 'translation_cache', 'invoices', 'invoice_sends',
         'invoice_reminders', 'push_subscriptions', 'push_devices',
-        'lease_settlements', 'lease_settlement_allocations',
+        'tenant_remember_tokens',
+        'user_presence',
         'lease_settlements', 'lease_settlement_allocations',
     ];
 
@@ -102,6 +103,36 @@ class Database {
             );
         } catch (Throwable $e) {
             // Never break the page for a push-table problem; callers handle empty results.
+        }
+    }
+
+    /**
+     * Create the tenant portal "remember me" token table on first use, so an
+     * existing install keeps working without a manual SQL migration.
+     */
+    public function ensureTenantRememberTable() {
+        static $done = false;
+        if ($done) return;
+        $done = true;
+        try {
+            $this->execute(
+                "CREATE TABLE IF NOT EXISTS `tenant_remember_tokens` (
+                  `id` INT(11) NOT NULL AUTO_INCREMENT,
+                  `tenant_id` INT(11) NOT NULL,
+                  `token_hash` CHAR(64) NOT NULL,
+                  `user_agent` VARCHAR(255) DEFAULT NULL,
+                  `expires_at` DATETIME NOT NULL,
+                  `last_used_at` DATETIME DEFAULT NULL,
+                  `created_at` TIMESTAMP NOT NULL DEFAULT CURRENT_TIMESTAMP,
+                  PRIMARY KEY (`id`),
+                  UNIQUE KEY `uq_tenant_remember_hash` (`token_hash`),
+                  KEY `idx_tenant_remember_tenant` (`tenant_id`),
+                  KEY `idx_tenant_remember_expires` (`expires_at`),
+                  CONSTRAINT `fk_tenant_remember_tenant` FOREIGN KEY (`tenant_id`) REFERENCES `tenants` (`id`) ON DELETE CASCADE
+                ) ENGINE=InnoDB DEFAULT CHARSET=utf8mb4 COLLATE=utf8mb4_unicode_ci"
+            );
+        } catch (Throwable $e) {
+            // Never break the page for a remember-table problem; callers handle empty results.
         }
     }
 

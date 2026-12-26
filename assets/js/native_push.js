@@ -154,6 +154,115 @@
         } catch (e) { /* ignore malformed */ }
     }
 
+    // ---- persistent tenant login (remember me) ----
+    // The Android WebView can lose its cookie jar (app update, data clear,
+    // process kill). The server keeps a "remember me" token for the tenant
+    // and prints it in <meta name="rms-tenant-remember">; we keep a copy in
+    // localStorage. If the site ever shows a signed-out page while a token
+    // is stored, we silently re-open the session via ajax/tenant_remember.php
+    // and go back to the page the user wanted. The token is only removed
+    // when the user taps Logout (the server revokes it and redirects with
+    // ?remember=cleared, which drops the localStorage copy here) or when it
+    // expires.
+    var REMEMBER_KEY = 'rms_tenant_remember';
+
+    function storedRemember() {
+        try { return localStorage.getItem(REMEMBER_KEY) || ''; } catch (e) { return ''; }
+    }
+
+    function saveRemember() {
+        var meta = document.querySelector('meta[name="rms-tenant-remember"]');
+        var t = meta ? meta.getAttribute('content') : '';
+        if (t && /^[a-f0-9]{64}$/.test(t)) {
+            try { localStorage.setItem(REMEMBER_KEY, t); } catch (e) { /* private mode */ }
+        }
+    }
+
+    function forgetRemember() {
+        try { localStorage.removeItem(REMEMBER_KEY); } catch (e) { /* ignore */ }
+    }
+
+    function isLogoutPath(pathname) {
+        return /tenant-logout|\/logout/i.test(pathname || '');
+    }
+
+    function isLoginPath(pathname) {
+        return /tenant-login/i.test(pathname || '');
+    }
+
+    function clearRememberOnLogout() {
+        // When the tenant taps Logout the server has already revoked the
+        // token (Auth::logoutTenant) and cleared the cookie. Drop the copy in
+        // localStorage too so the next launch doesn't try to restore it, and
+        // tell the server to forget it as a belt-and-braces measure.
+        try {
+            var u = new URL(location.href);
+            if (u.searchParams.get('remember') !== 'cleared') return;
+            var t = storedRemember();
+            forgetRemember();
+            if (t && /^[a-f0-9]{64}$/.test(t)) {
+                var fd = new FormData();
+                fd.append('remember_token', t);
+                fetch(BASE + 'ajax/tenant_remember_revoke.php', {
+                    method: 'POST',
+                    credentials: 'same-origin',
+                    body: fd
+                }).catch(function () {});
+            }
+            try { sessionStorage.removeItem('rms_restore_tried'); } catch (e) { /* ignore */ }
+            u.searchParams.delete('remember');
+            history.replaceState(null, '', u.toString());
+        } catch (e) { /* ignore */ }
+    }
+
+    function tryRestore() {
+        var t = storedRemember();
+        if (!t) return;
+        // Never try to restore while on the logout URL.
+        if (isLogoutPath(location.pathname)) return;
+        // Only act when the page is not showing a signed-in tenant session.
+        if (document.querySelector('meta[name="rms-tenant-session"]')) return;
+        // Avoid loops within the same app run: one attempt per token.
+        try {
+            if (sessionStorage.getItem('rms_restore_tried') === t) return;
+            sessionStorage.setItem('rms_restore_tried', t);
+        } catch (e) { /* ignore */ }
+
+        var fd = new FormData();
+        fd.append('remember_token', t);
+        fetch(BASE + 'ajax/tenant_remember.php', {
+            method: 'POST',
+            credentials: 'same-origin',
+            body: fd
+        }).then(function (r) { return r.json().catch(function () { return {}; }); })
+          .then(function (data) {
+              if (!data || !data.success) {
+                  // Token rejected (expired / revoked / password changed): forget it.
+                  forgetRemember();
+                  return;
+              }
+              // Session is back. Go back to the page the user was on, or to
+              // the dashboard when we landed on a login / public page.
+              var target = null;
+              try { target = localStorage.getItem(LAST_PAGE_KEY); } catch (e) { /* ignore */ }
+              var onLogin = isLoginPath(location.pathname);
+              if (onLogin || isRootPath(location.pathname)) {
+                  if (target && !isLoginPath(target) && !isLogoutPath(target)) {
+                      location.replace(target);
+                  } else {
+                      location.replace(data.redirect || (BASE + 'tenant-dashboard'));
+                  }
+              } else {
+                  location.reload();
+              }
+          })
+          .catch(function () { /* offline: try again next launch */ });
+    }
+
+    clearRememberOnLogout();
+    saveRemember();
+    tryRestore();
+
     restorePage();
     rememberPage();
     document.addEventListener('visibilitychange', function () {

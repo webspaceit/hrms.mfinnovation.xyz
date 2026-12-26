@@ -5,6 +5,7 @@
 
 require_once __DIR__ . '/Database.php';
 require_once __DIR__ . '/Session.php';
+require_once __DIR__ . '/TenantRemember.php';
 
 class Auth {
     private $db;
@@ -45,6 +46,11 @@ class Auth {
         // Regenerate the session id on privilege change to prevent session fixation.
         session_regenerate_id(true);
 
+        // Mark this account as online from the moment it signs in.
+        if (class_exists('Presence')) {
+            Presence::touch(null, 'online', true, true);
+        }
+
         return ['success' => true, 'message' => 'Logged in successfully'];
     }
 
@@ -80,9 +86,67 @@ class Auth {
         // Regenerate the session id on privilege change to prevent session fixation.
         session_regenerate_id(true);
 
+        // Mark this tenant as online from the moment they sign in.
+        if (class_exists('Presence')) {
+            Presence::touch(null, 'online', true, true);
+        }
+
+        // Persistent "remember me" token: lets the tenant stay signed in across
+        // app restarts / WebView cookie loss until they tap Logout. Issued after
+        // session_regenerate_id() so it is not affected by the id change.
+        $remember = TenantRemember::issue((int)$tenant['id']);
+        if ($remember !== '') {
+            Session::set('tenant_remember_token', $remember);
+        }
+
         $tenantModel->touchPortalLogin((int)$tenant['id']);
 
         return ['success' => true, 'message' => t('logged_in_success')];
+    }
+
+    /**
+     * Restore a tenant session from the "remember me" token when the PHP
+     * session cookie is missing or empty. Called once from classes/init.php
+     * right after Session::start(); cheap no-op when not needed.
+     */
+    public static function restoreTenantFromRemember() {
+        Session::start();
+
+        // Already signed in to the portal, or an office (admin) session is
+        // active in this browser — leave it alone.
+        if (Session::get('tenant_logged_in') === true) return false;
+        if (Session::get('logged_in') === true) return false;
+
+        $token = TenantRemember::fromCookie();
+        if ($token === '') {
+            $token = TenantRemember::fromRequest();
+        }
+        if ($token === '') return false;
+
+        $tenant = TenantRemember::verify($token);
+        if (!$tenant) return false;
+
+        // Rebuild the portal session from the token.
+        session_regenerate_id(true);
+        Session::set('tenant_id', (int)$tenant['id']);
+        Session::set('tenant_name', $tenant['name']);
+        Session::set('tenant_logged_in', true);
+        Session::set('tenant_remember_token', $token);
+
+        // Keep the cookie fresh (sliding expiry).
+        TenantRemember::setCookie($token, time() + TenantRemember::lifetime());
+
+        return true;
+    }
+
+    /**
+     * The current request's remember token, if any (set on login or restore).
+     * Exposed to the app as a <meta> tag so it can be kept in localStorage as
+     * a fallback for a WebView that dropped its cookie jar.
+     */
+    public static function tenantRememberToken() {
+        Session::start();
+        return self::checkTenant() ? (string)Session::get('tenant_remember_token', '') : '';
     }
 
     /**
@@ -153,6 +217,9 @@ class Auth {
      */
     public static function logout() {
         Session::start();
+        if (class_exists('Presence')) {
+            Presence::clear();
+        }
         Session::destroy();
     }
 
@@ -200,8 +267,28 @@ class Auth {
      */
     public static function logoutTenant() {
         Session::start();
+
+        // The tenant is signing out - drop their online status.
+        if (class_exists('Presence')) {
+            Presence::clear(['type' => 'tenant', 'id' => (int)Session::get('tenant_id', 0)]);
+        }
+
+        // Kill the "remember me" token: prefer the session copy, then the
+        // cookie, then a token the app explicitly sent.
+        $tokens = array_unique(array_filter([
+            (string)Session::get('tenant_remember_token', ''),
+            TenantRemember::fromCookie(),
+            (string)($_POST['remember_token'] ?? ''),
+            (string)($_SERVER['HTTP_X_RMS_REMEMBER'] ?? ''),
+        ], function ($t) { return TenantRemember::isWellFormed($t); }));
+        foreach ($tokens as $t) {
+            TenantRemember::revoke($t);
+        }
+        TenantRemember::clearCookie();
+
         Session::remove('tenant_id');
         Session::remove('tenant_name');
         Session::remove('tenant_logged_in');
+        Session::remove('tenant_remember_token');
     }
 }

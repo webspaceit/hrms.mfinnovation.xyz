@@ -2063,3 +2063,127 @@ body.modal-open {
     font-size: 17px;
     flex: 0 0 auto;
 }
+
+/* ---------- Active users (presence) ---------- */
+.presence-summary {
+    display: inline-flex;
+    align-items: center;
+    gap: 6px;
+    flex-wrap: wrap;
+}
+
+.presence-list {
+    display: flex;
+    flex-direction: column;
+}
+
+.presence-row {
+    display: flex;
+    align-items: center;
+    gap: 10px;
+    padding: 10px 16px;
+    border-bottom: 1px solid #eef2f0;
+}
+
+.presence-row:last-child {
+    border-bottom: 0;
+}
+
+.presence-avatar {
+    flex: 0 0 auto;
+    width: 36px;
+    height: 36px;
+    border-radius: 50%;
+    display: inline-flex;
+    align-items: center;
+    justify-content: center;
+    font-weight: 600;
+    font-size: 0.78rem;
+    background: #e6f4ec;
+    color: #007c47;
+}
+
+.presence-avatar-tenant {
+    background: #e0f2fe;
+    color: #0369a1;
+}
+
+.presence-meta {
+    flex: 1 1 auto;
+    min-width: 0;
+}
+
+.presence-name-line {
+    display: flex;
+    align-items: center;
+    gap: 6px;
+    flex-wrap: wrap;
+}
+
+.presence-name {
+    font-weight: 600;
+    color: #1e293b;
+    overflow: hidden;
+    text-overflow: ellipsis;
+    white-space: nowrap;
+    max-width: 100%;
+}
+
+.presence-sub {
+    display: flex;
+    flex-wrap: wrap;
+    gap: 10px;
+    font-size: 0.78rem;
+    color: #64748b;
+    margin-top: 2px;
+}
+
+.presence-right {
+    flex: 0 0 auto;
+    display: flex;
+    flex-direction: column;
+    align-items: flex-end;
+    gap: 2px;
+    text-align: right;
+}
+
+.presence-state {
+    display: inline-flex;
+    align-items: center;
+    gap: 6px;
+    font-size: 0.78rem;
+    font-weight: 600;
+    white-space: nowrap;
+}
+
+.presence-state-online { color: #047857; }
+.presence-state-away { color: #b45309; }
+.presence-state-offline { color: #64748b; }
+
+.presence-ago {
+    font-size: 0.72rem;
+    color: #94a3b8;
+    white-space: nowrap;
+}
+
+.presence-dot {
+    display: inline-block;
+    width: 9px;
+    height: 9px;
+    border-radius: 50%;
+    background: #cbd5e1;
+    flex: 0 0 auto;
+}
+
+.presence-dot-online {
+    background: #10b981;
+    box-shadow: 0 0 0 3px rgba(16, 185, 129, 0.18);
+}
+
+.presence-dot-away { background: #f59e0b; }
+.presence-dot-offline { background: #cbd5e1; }
+
+.presence-foot {
+    padding: 8px 16px;
+    border-top: 1px solid #eef2f0;
+}

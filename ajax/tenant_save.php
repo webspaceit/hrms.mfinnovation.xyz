@@ -50,6 +50,8 @@ if ($newPortalPassword !== '') {
         jsonResponse(['success' => false, 'message' => t('password_min_length')]);
     }
     $data['portal_password'] = password_hash($newPortalPassword, PASSWORD_DEFAULT);
+    // New password from the office: end remembered logins on all devices.
+    $rmsRevokeRemember = (int)$id;
 } elseif ($id <= 0 && trim(post('portal_username')) !== '') {
     // New portal account without a password yet: keep the hash empty so
     // login stays impossible until the office sets a password.
@@ -65,6 +67,9 @@ if ($id > 0) {
         }
     }
     $tenantModel->update($id, $data);
+    if (isset($rmsRevokeRemember) && class_exists('TenantRemember')) {
+        \TenantRemember::revokeAllForTenant($rmsRevokeRemember);
+    }
     $tenantId = $id;
     $created = false;
 } else {
